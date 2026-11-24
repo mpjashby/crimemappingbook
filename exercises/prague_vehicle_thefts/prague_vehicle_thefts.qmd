@@ -1,0 +1,150 @@
+---
+title: "Two-wheeled vehicle thefts in Prague"
+author: "Joe Bloggs"
+date: today
+format: 
+  pdf:
+    cap-location: top
+execute:
+  echo: false
+---
+
+
+```{r}
+#| label: setup
+#| output: false
+
+pacman::p_load(here, httr2, sf, sfhotspot, tidyverse)
+```
+
+
+```{r}
+#| label: download-data
+#| output: false
+
+# Load crime data
+request(
+  "https://mpjashby.github.io/crimemappingdata/czechia_mcycle_thefts.gpkg"
+) |>
+  req_perform(path = here("data", "raw", "czechia_mcycle_thefts.gpkg"))
+
+# Load Prague boundary
+request("https://mpjashby.github.io/crimemappingdata/praha_boundary.zip") |>
+  req_perform(path = here("data", "raw", "praha_boundary.zip"))
+```
+
+
+```{r}
+#| label: load-data
+#| output: false
+
+# Load thefts ----
+thefts <- here("data", "raw", "czechia_mcycle_thefts.gpkg") |>
+  read_sf() |>
+  # Keep only 2022 crimes
+  filter(between(date, ymd("2022-01-01"), ymd("2022-12-31"))) |>
+  # Transform the data to an appropriate CRS for Prague, chosen by using
+  # `crsuggest::suggest_crs()` on the result of this pipeline up to this point
+  st_transform("EPSG:8044")
+
+# Load Prague boundary ----
+
+# Create a temporary directory to unzip the boundary data into
+boundary_dir <- str_glue("{tempdir()}/praha_boundary")
+
+# Unzip the boundary data to the temporary directory. We can use
+# `unzip(here("data", "raw", "praha_boundary.zip"), list = TRUE)` to get a list
+# of the files in the zip file, and then use that to find the name of the
+# shapefile. In this case, it is `praha_boundary.shp`.
+unzip(
+  zipfile = here("data", "raw", "praha_boundary.zip"),
+  exdir = boundary_dir
+)
+
+# Load the boundary shapefile by combining the boundary directory we created
+# earlier with the file name we discovered in the previous step
+boundary <- str_glue("{boundary_dir}/praha_boundary.shp") |>
+  read_sf() |>
+  # Transform the data to use the same CRS as the thefts data
+  st_transform("EPSG:8044")
+```
+
+
+```{r}
+#| label: find-hotspots
+#| output: false
+
+thefts_gistar <- thefts |>
+  # Clip thefts data to the Prague city boundary, since the original data
+  # contains data for the whole country
+  hotspot_clip(boundary) |>
+  # Estimate density and Gi* value for each grid cell
+  hotspot_gistar(
+    grid = hotspot_grid(boundary, cell_size = 350),
+    bandwidth_adjust = 0.5
+  ) |>
+  # Keep only the statistically significant (`pvalue < 0.05`) hotspots
+  # (`gistar > 0`)
+  filter(pvalue < 0.05, gistar > 0) |>
+  # Remove any parts of the Gi* layer that are outside the city boundary
+  hotspot_clip(boundary)
+```
+
+
+@fig-map-hotspots shows the hotspots of two-wheeled vehicle thefts in Prague in 2022. The highest density of thefts appears to be along both sides of the Vltava river, in the New Town and Smíchov districts, particularly between the Legií (Legion) Bridge and Výtoň ferry stop. There are also concentrations of theft in other areas of the New Town and further east in the Vršovice neighbourhood.
+
+
+```{r}
+#| label: fig-map-hotspots
+#| out-width: 100%
+#| fig-cap: "Hotspots of two-wheeled vehicle thefts in Prague, 2022"
+
+# Create a layer we can use to 'mask' the base map outside the city, to give
+# more visual prominence to the city itself. We do this by creating a polygon
+# that covers a large area around the city, then subtracting the city boundary
+# from it.
+prague_mask <- boundary |>
+  # Expand the city boundary by 100 km in all directions, to create a polygon that covers a large area around the city
+  st_buffer(100000) |>
+  # Subtract the city boundary from the expanded polygon, to create a 'donut' shape that covers the area outside the city
+  st_difference(boundary)
+
+hotspot_map(
+  thefts_gistar,
+  sign = "hot",
+  basemap_type = "cartolight",
+  # Set the zoom level of the base map manually, since we want a bit more
+  # detail than the default zoom level gives us
+  basemap_zoom = 13,
+  caption = str_glue(
+    "Data: Police of the Czech Republic, State Administration of Land ",
+    "Surveying and Cadastre"
+  )
+) +
+  # Add the mask and make it semi-transparent
+  geom_sf(data = prague_mask, alpha = 0.6, colour = NA, fill = "white") +
+  # Add city boundary, specifying the colour using `aes()` so that this layer
+  # appears on the map legend
+  geom_sf(aes(colour = "City of Prague"), data = boundary, fill = NA) +
+  # Control appearance of city boundary colour, since we have used `aes()` in
+  # the call to `geom_sf()`, which means we have to control the appearance via
+  # `scale_*()`
+  scale_colour_manual(values = c("City of Prague" = "grey50")) +
+  # Remove the legend title for the city boundary colour, since it would just
+  # duplicate the label we've already created using `aes()`
+  labs(colour = NULL) +
+  theme(
+    # Move the legend to the bottom of the map so there is more horizontal
+    # space for the map itself
+    legend.position = "bottom",
+    # Make the colour bar on the legend narrower, since in a PDF document it
+    # otherwise takes up too much space
+    key.height = unit(0.2, "cm"),
+    key.width = unit(2, "cm"),
+    # Make caption and legend text smaller, since in a PDF document the text
+    # can otherwise appear too large
+    legend.text = element_text(size = 7),
+    legend.title = element_text(size = 7),
+    plot.caption = element_text(size = 6)
+  )
+```
