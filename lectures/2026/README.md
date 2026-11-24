@@ -40,3 +40,24 @@ They are not currently linked from the textbook.
 Week 1 explicitly sets `format.revealjs.embed-resources: true`. Upload only
 `01_introduction/index.html` to Moodle; its images, fonts, styles and slide
 scripts are embedded. Links to Moodle, the textbook and Positron remain links.
+
+
+## Shared lecture layouts
+
+Keep presentation CSS in `ucl-presentation.scss`, rather than adding `<style>`
+blocks to individual lectures' YAML. Table fonts and colours and aside spacing
+are shared defaults. Size and spacing adjustments are optional classes added to
+slide headings or fenced divs:
+
+| Class | Use |
+| --- | --- |
+| `.quiz-slide` | Limit the quiz image to 550px high while preserving its proportions. |
+| `.bounded-images` | Limit images to 500px high while preserving their proportions. |
+| `.full-output` | Show complete printed R output without the default 400px height limit. Check that all rows fit. |
+| `.compact-output` | Use closer line spacing for printed R output without changing its font size. |
+| `.code-height-550` | Limit code blocks to 550px high in a particular layout. |
+| `.dataset-comparison` | Use 22px text and compact cell padding for multiple **gt** tables on one slide. |
+
+For example, `## Joining data {.full-output .compact-output}` applies both
+output adjustments to that slide. Use these classes only where the layout needs
+them, and check every converted lecture after changing the shared stylesheet.

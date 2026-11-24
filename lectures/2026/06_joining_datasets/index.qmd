@@ -1,0 +1,435 @@
+---
+title: "Lecture 6: Joining datasets"
+subtitle: "SECU0005 Crime Mapping | 2026"
+# Delivery date to be confirmed; the shared title template does not display dates.
+title-illustration: assets/transforming_summarising_data_dark.png
+title-illustration-alt: "Two students organise loose records into tables, preparing data to be combined."
+title-slide-attributes:
+  data-background-color: "#361a54"
+format:
+  revealjs:
+    embed-resources: true
+    # This deck has no mathematical notation requiring an external renderer.
+    html-math-method: plain
+    include-after-body: ../accessibility.html
+    controls: true
+    controls-layout: edges
+    transition: none
+    background-transition: none
+    center-title-slide: false
+    code-block-height: 700px
+    template-partials:
+      - ../title-slide.html
+execute:
+  echo: true
+---
+
+```{r}
+#| label: week06-setup-data
+#| include: false
+
+pacman::p_load(ggspatial, gt, sf, sfhotspot, tidyverse)
+
+murders <- crimemappingdata::uttar_pradesh_murders |>
+  arrange(district)
+districts <- crimemappingdata::uttar_pradesh_districts |>
+  rename(district = district_name) |>
+  arrange(district)
+district_pop <- crimemappingdata::uttar_pradesh_population |>
+  arrange(district) |>
+  select(code, headquarters, district_name = district, population, area)
+```
+
+
+
+--------------------------------------------------------------------------------
+
+
+## Today
+
+::: {.nonincremental}
+* Mid-module feedback
+* Quiz
+* Joining datasets
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Mid-module feedback
+
+
+
+--------------------------------------------------------------------------------
+
+
+## Quiz {#section-1}
+
+::: {.center .quiz-slide}
+![](assets/quiz.jpeg){fig-alt="Quiz time"}
+:::
+
+
+
+## Joining datasets
+
+
+--------------------------------------------------------------------------------
+
+
+## We often need to combine multiple datasets
+
+e.g.
+
+boundaries + crime counts
+
+crime counts + population counts
+
+
+--------------------------------------------------------------------------------
+
+
+## `st_join()` versus `left_join()` (and other joins)
+
+:::: {.columns}
+
+::: {.column width="50%" .fragment}
+### `st_join()`
+
+Join based on _spatial location_
+
+Only works for two SF objects
+:::
+
+::: {.column width="50%" .fragment}
+### `left_join()` etc.
+
+Join based on _matching values_ in a key column
+
+Works for tibbles and SF objects
+:::
+
+::::
+
+
+--------------------------------------------------------------------------------
+
+
+## Example: Mapping murder rates in Uttar Pradesh {.dataset-comparison}
+
+
+:::: {.columns}
+
+::: {.column width="20%"}
+```{r}
+#| label: week06-murder-table
+#| echo: false
+
+murders |>
+  head(n = 10) |>
+  gt() |>
+  tab_header(title = md("`murders`"))
+```
+:::
+
+::: {.column width="47%" .fragment}
+```{r}
+#| label: week06-population-table
+#| echo: false
+
+district_pop |>
+  head(n = 10) |>
+  gt() |>
+  tab_header(title = md("`district_pop`"))
+```
+:::
+
+::: {.column width="33%" .fragment}
+```{r}
+#| label: week06-district-table
+#| echo: false
+
+districts |>
+  st_drop_geometry() |>
+  mutate(
+    district = if_else(district == "Baghpat", "Bagpat", district),
+    geom = "POLYGON"
+  ) |>
+  head(n = 10) |>
+  gt() |>
+  tab_header(title = md("`districts`"))
+```
+:::
+
+::::
+
+
+:::: {.fragment}
+Issues:
+::::
+
+:::: {.columns}
+
+::: {.column width="50%" .fragment}
+* inconsistent column _names_
+:::
+
+::: {.column width="50%" .fragment}
+* inconsistent _values_ in key column<br>(Bagpat vs Baghpat)
+:::
+
+::::
+
+
+--------------------------------------------------------------------------------
+
+
+::: {.big-text .center}
+**Joining only works if there is a common column in both datasets**
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Start with one dataset {.full-output .compact-output}
+
+```{r}
+#| label: week06-show-districts-code
+#| eval: false
+
+districts
+```
+
+```{r}
+#| label: week06-show-districts-output
+#| echo: false
+
+districts |>
+  head()
+```
+
+
+--------------------------------------------------------------------------------
+
+
+## Start with one dataset {.full-output .compact-output}
+
+```{r}
+#| label: week06-show-attributes-code
+#| eval: false
+
+districts
+```
+
+```{r}
+#| label: week06-show-attributes-output
+#| echo: false
+
+districts |>
+  st_drop_geometry() |>
+  head()
+```
+
+::: {.aside}
+`geometry` column removed for clarity on these slides
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Harmonise values in key column {.full-output .compact-output}
+
+```{r}
+#| label: week06-harmonise-code
+#| eval: false
+
+districts |>
+  # Harmonise district name spelling
+  mutate(
+    district = case_match(district, "Bagpat" ~ "Baghpat", .default = district)
+  )
+```
+
+```{r}
+#| label: week06-harmonise-output
+#| echo: false
+
+districts |>
+  mutate(
+    district = case_match(district, "Bagpat" ~ "Baghpat", .default = district)
+  ) |>
+  st_drop_geometry() |>
+  head()
+```
+
+::: {.aside}
+`geometry` column removed for clarity on these slides
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Join murder counts {.full-output .compact-output}
+
+```{r}
+#| label: week06-join-murders-code
+#| eval: false
+
+districts |>
+  # Harmonise district name spelling
+  mutate(
+    district = case_match(district, "Bagpat" ~ "Baghpat", .default = district)
+  ) |>
+  # Join murder counts
+  left_join(murders, by = join_by(district == district))
+```
+
+```{r}
+#| label: week06-join-murders-output
+#| echo: false
+
+districts |>
+  mutate(
+    district = case_match(district, "Bagpat" ~ "Baghpat", .default = district)
+  ) |>
+  left_join(murders, by = join_by(district == district)) |>
+  st_drop_geometry() |>
+  head()
+```
+
+::: {.aside}
+`geometry` column removed for clarity on these slides
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Join district boundaries {.full-output .compact-output}
+
+```{r}
+#| label: week06-join-population-code
+#| eval: false
+
+districts |>
+  # Harmonise district name spelling
+  mutate(
+    district = case_match(district, "Bagpat" ~ "Baghpat", .default = district)
+  ) |>
+  # Join murder counts
+  left_join(murders, by = join_by(district == district)) |>
+  # Join district population counts
+  left_join(district_pop, by = join_by(district == district_name))
+```
+
+```{r}
+#| label: week06-join-population-output
+#| echo: false
+
+districts |>
+  mutate(
+    district = case_match(district, "Bagpat" ~ "Baghpat", .default = district)
+  ) |>
+  left_join(murders, by = join_by(district == district)) |>
+  left_join(district_pop, by = join_by(district == district_name)) |>
+  st_drop_geometry() |>
+  head()
+```
+
+::: {.aside}
+`geometry` column removed for clarity on these slides
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Calculate murder rates {.full-output .compact-output}
+
+```{r}
+#| label: week06-rates-code
+#| eval: false
+
+districts |>
+  # Harmonise district name spelling
+  mutate(
+    district = case_match(district, "Bagpat" ~ "Baghpat", .default = district)
+  ) |>
+  # Join murder counts
+  left_join(murders, by = join_by(district == district)) |>
+  # Join district population counts
+  left_join(district_pop, by = join_by(district == district_name)) |>
+  # Calculate murder rates per million people
+  mutate(murder_rate = murder / (population / 1000000))
+```
+
+```{r}
+#| label: week06-rates-output
+#| echo: false
+
+districts |>
+  mutate(
+    district = case_match(district, "Bagpat" ~ "Baghpat", .default = district)
+  ) |>
+  left_join(murders, by = join_by(district == district)) |>
+  left_join(district_pop, by = join_by(district == district_name)) |>
+  mutate(murder_rate = murder / (population / 1000000)) |>
+  st_drop_geometry() |>
+  head()
+```
+
+::: {.aside}
+`geometry` column removed for clarity on these slides
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Join types
+
+```{r}
+#| label: week06-join-types
+#| echo: false
+
+tribble(
+  ~f               , ~x         , ~y         , ~missing                ,
+  "`left_join()`"  , "all"      , "matching" , "cols from `y`"         ,
+  "`right_join()`" , "matching" , "all"      , "cols from `x`"         ,
+  "`inner_join()`" , "matching" , "matching" , "none"                  ,
+  "`full_join()`"  , "all"      , "all"      , "cols from `x` and `y`"
+) |>
+  gt() |>
+  cols_label(
+    f ~ "function",
+    x ~ md("rows from `x`"),
+    y ~ md("rows from `y`"),
+    missing ~ "potentially creates missing values in …"
+  ) |>
+  fmt_markdown() |>
+  tab_options(table.font.size = px(36)) |>
+  tab_style(
+    style = "padding-left: 24px; padding-right: 24px;",
+    locations = cells_body()
+  ) |>
+  tab_style(
+    style = "padding-left: 24px; padding-right: 24px;",
+    locations = cells_column_labels()
+  )
+```
+
+
+
+
+
+## This week
+
+::: {.nonincremental .nobullets}
+* :book: complete chapters 12 and 13
+* :computer: complete this week's exercise
+* :wave: ask questions at any time
+:::

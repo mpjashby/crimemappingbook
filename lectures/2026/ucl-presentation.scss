@@ -14,6 +14,8 @@ $presentation-font-size-root: 36px;
 $presentation-heading-color: $brand-ucl-dark-purple;
 $presentation-heading-font-weight: 600;
 $presentation-h2-font-size: 1.4em;
+// Keep slide padding and aside placement aligned with the fixed branding.
+$lecture-footer-space: 55px;
 /*-- scss:rules --*/
 .reveal::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3.35%; background: $brand-ucl-bright-purple; z-index: 1; pointer-events: none; }
 .reveal:has(section.ucl-title.present)::before { width: 11%; }
@@ -21,7 +23,8 @@ $presentation-h2-font-size: 1.4em;
 .reveal p, .reveal li { line-height: 1.35; }
 .reveal a { text-decoration: underline; text-underline-offset: .12em; }
 .reveal a:focus-visible { outline: 3px solid $brand-ucl-dark-purple; outline-offset: 5px; }
-.reveal .slides section { padding-bottom: 55px; }
+.reveal .slides section { padding-bottom: $lecture-footer-space; }
+.reveal .slides section aside { bottom: $lecture-footer-space; }
 .reveal .slides section.ucl-title { box-sizing: border-box; padding: 130px 130px 80px 150px; height: 690px; text-align: left; color: $brand-ucl-white; }
 .reveal .ucl-title h2 { font-size: 2em; color: $brand-ucl-white; margin-top: 100px; }
 .reveal .ucl-title h1.title { font-size: 1.7em; line-height: 1.1; letter-spacing: -.03em; color: $brand-ucl-white; margin: 65px 0 .25em; text-align: left; }
@@ -138,3 +141,42 @@ div.right {
 .reveal .controls button:focus-visible { outline: 3px solid #7020b0; outline-offset: 3px; }
 .reveal:has(section.ucl-title.present) .controls { color: $brand-ucl-white; }
 .reveal:has(section.ucl-title.present) .controls button:focus-visible { outline-color: $brand-ucl-white; }
+
+
+// Reusable lecture layouts. Add these classes to a slide or fenced div;
+// keep content-specific size limits opt-in rather than changing every slide.
+.reveal .quiz-slide img {
+  max-height: 550px;
+  width: auto;
+}
+.reveal .bounded-images img {
+  max-height: 500px;
+  width: auto;
+  object-fit: contain;
+}
+// Reveal limits output code to 400px by default; use only where it fits in full.
+.reveal .full-output .cell-output-stdout pre code {
+  max-height: none;
+}
+.reveal .compact-output .cell-output-stdout pre code {
+  line-height: 1.15;
+}
+// Override the per-deck code-block-height setting for a specific layout.
+.reveal .code-height-550 pre {
+  max-height: 550px !important;
+}
+
+// gt generates table-specific CSS with ID selectors. Override only the brand
+// properties globally; retain each table's explicit text size and formatting.
+.reveal .gt_table {
+  color: $body-color !important;
+  font-family: $font-family-sans-serif !important;
+}
+// Multiple tables on one slide need larger text and less cell padding.
+.reveal .dataset-comparison .gt_table {
+  font-size: 22px !important;
+}
+.reveal .dataset-comparison .gt_row,
+.reveal .dataset-comparison .gt_col_heading {
+  padding: 4px 6px !important;
+}
