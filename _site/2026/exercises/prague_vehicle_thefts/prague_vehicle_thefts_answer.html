@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Motorcycle thefts in Prague: specimen answer – Crime mapping exercises</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-20bd82f4880075fe085cc37adbe12e52.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="canonical" href="https://books.lesscrime.info/learncrimemapping/2026/exercises/prague_vehicle_thefts/prague_vehicle_thefts_answer.html">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Crime mapping exercises</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Exercises</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://books.lesscrime.info/learncrimemapping/2026/"> 
+<span class="menu-text">Textbook</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-finished-report" id="toc-the-finished-report" class="nav-link active" data-scroll-target="#the-finished-report">The finished report</a></li>
+  <li><a href="#step-1-the-yaml-header" id="toc-step-1-the-yaml-header" class="nav-link" data-scroll-target="#step-1-the-yaml-header">Step 1: The YAML header</a></li>
+  <li><a href="#step-2-load-packages" id="toc-step-2-load-packages" class="nav-link" data-scroll-target="#step-2-load-packages">Step 2: Load packages</a></li>
+  <li><a href="#step-3-download-the-original-data" id="toc-step-3-download-the-original-data" class="nav-link" data-scroll-target="#step-3-download-the-original-data">Step 3: Download the original data</a></li>
+  <li><a href="#step-4-load-and-prepare-the-data" id="toc-step-4-load-and-prepare-the-data" class="nav-link" data-scroll-target="#step-4-load-and-prepare-the-data">Step 4: Load and prepare the data</a></li>
+  <li><a href="#step-5-find-the-hotspots" id="toc-step-5-find-the-hotspots" class="nav-link" data-scroll-target="#step-5-find-the-hotspots">Step 5: Find the hotspots</a></li>
+  <li><a href="#step-6-write-the-report-text" id="toc-step-6-write-the-report-text" class="nav-link" data-scroll-target="#step-6-write-the-report-text">Step 6: Write the report text</a></li>
+  <li><a href="#step-7-draw-and-format-the-map" id="toc-step-7-draw-and-format-the-map" class="nav-link" data-scroll-target="#step-7-draw-and-format-the-map">Step 7: Draw and format the map</a></li>
+  <li><a href="#step-8-render-and-check-the-report" id="toc-step-8-render-and-check-the-report" class="nav-link" data-scroll-target="#step-8-render-and-check-the-report">Step 8: Render and check the report</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Motorcycle thefts in Prague: specimen answer</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../prague_vehicle_thefts/index.html">Return to the exercise</a>.</p>
+<p>This document walks through a specimen answer to this exercise. Read each code section and its numbered explanations below. Select the number at the start of each explanation to highlight the line of code that explanation relates to.</p>
+<p>In R, like in many programming languages, there is usually more than one way to complete a task. This code shows one way to complete this exercise. There are other ways to organise this code that are equally good and achieve the same result, but the code below tries to balance making the code efficient with making it easy to read. If your code is different from the code here, read through the notes below the answer and use those to decide whether you prefer your own approach or the specimen answer below. You can also use the notes to improve your own code.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="The specimen answer expects your computer to be set up as outlined in the book.">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>The specimen answer expects your computer to be set up as outlined in the book.
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The online textbook sets out how to <a href="https://books.lesscrime.info/learncrimemapping/setup.html">install the software you need for crime mapping with R</a> and <a href="https://books.lesscrime.info/learncrimemapping/2026/01_getting_started/">set up your computer to store files in particular places</a>. The specimen answer below assumes that you have followed those instructions and that your computer is set up as described in the book. If you have not done so, the code in the specimen answer may not run correctly.</p>
+</div>
+</div>
+<section id="the-finished-report" class="level2">
+<h2 class="anchored" data-anchor-id="the-finished-report">The finished report</h2>
+<p><a href="prague_vehicle_thefts.pdf">Read the finished specimen report (PDF)</a>.</p>
+<p><a href="prague_vehicle_thefts.qmd" download="prague_vehicle_thefts.qmd">Download the complete Quarto specimen</a>.</p>
+<p>Save the Quarto file as <code>prague_vehicle_thefts.qmd</code> in your <code>crime_mapping</code> workspace. Make sure that the workspace contains a <code>data/raw</code> folder before rendering it. The file contains all the code and report text; the code blocks below show its contents, with numbered explanations added.</p>
+</section>
+<section id="step-1-the-yaml-header" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-the-yaml-header">Step 1: The YAML header</h2>
+<p>The first part of a Quarto document is the header, written in a format called YAML. This specifies a variety of document settings.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1"><pre class="sourceCode yaml code-annotation-code code-with-copy code-annotated"><code class="sourceCode yaml"><span id="annotated-cell-1-1"><a href="#annotated-cell-1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span><span class="kw">:</span><span class="at"> </span><span class="st">"Motorcycle thefts in Prague"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-1-3" class="code-annotation-target"><a href="#annotated-cell-1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">author</span><span class="kw">:</span><span class="at"> </span><span class="st">"Joe Bloggs"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-1-4" class="code-annotation-target"><a href="#annotated-cell-1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">date</span><span class="kw">:</span><span class="at"> today</span></span>
+<span id="annotated-cell-1-5"><a href="#annotated-cell-1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">format</span><span class="kw">:</span><span class="at"> </span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-1-6" class="code-annotation-target"><a href="#annotated-cell-1-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">pdf</span><span class="kw">:</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-1-7" class="code-annotation-target"><a href="#annotated-cell-1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cap-location</span><span class="kw">:</span><span class="at"> top</span></span>
+<span id="annotated-cell-1-8"><a href="#annotated-cell-1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">execute</span><span class="kw">:</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-1-9" class="code-annotation-target"><a href="#annotated-cell-1-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">echo</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
+<span id="annotated-cell-1-10"><a href="#annotated-cell-1-10" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="1">Specify a document title. A good title makes it easier for readers to understand what the report is about as soon as they open the document. See <a href="https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#quarto">Quarto</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="3" data-code-annotation="2">Specify the document author to help readers understand who produced a document and who they should contact with any questions they have. If you were completing this exercise for an assessment that was going to be marked anonymously, you should follow the assessment instructions to keep your submission anonymous.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="4" data-code-annotation="3">Specify the date on which the report was produced, so that readers can make sure they are reading the most-recent version. The special value <code>today</code> tells Quarto to automatically insert today’s date.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="6" data-code-annotation="4">The <code>format:</code> header option specifies the file format that the report will be rendered into. This can either be a single value, such as <code>format: html</code> to produce a web page or <code>format: docx</code> to produce a Word document, or we can specify the format with additional options (as in the code here). In that case, <code>pdf</code> appears on the line <em>after</em> <code>format:</code>, <code>pdf</code> is indented by two spaces and is followed by a colon – that tells Quarto to look for additional options on the subsequent lines. See <a href="https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#rendering-quarto">Rendering Quarto</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="7" data-code-annotation="5"><code>cap-location: top</code> places figure captions above their figures. We will give the map a caption that states its main finding. See <a href="https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-maps-charts-and-tables-in-quarto-documents">Maps, charts and tables in Quarto documents</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="9" data-code-annotation="6">The <code>execute:</code> options control how Quarto treats the code in the code chunks that follow. There are lots of options that we can specify here, but the only one we use in this case is <code>echo: false</code>. That tells Quarto that the R code in each code chunk should <em>not</em> be printed (‘echoed’, in coding jargon) in the final report. The code is still run, but it is hidden from the reader. This is important for this exercise, because the report is intended for a non-technical audience and they would be likely to find the R code confusing. See <a href="https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-r-code-in-quarto">R code in Quarto</a>.</span>
+</dd>
+</dl>
+</section>
+<section id="step-2-load-packages" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-load-packages">Step 2: Load packages</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-2-1" class="code-annotation-target"><a href="#annotated-cell-2-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-2-2" class="code-annotation-target"><a href="#annotated-cell-2-2" aria-hidden="true" tabindex="-1"></a>#| label: setup</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-2-3" class="code-annotation-target"><a href="#annotated-cell-2-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-2-4"><a href="#annotated-cell-2-4" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-2-5" class="code-annotation-target"><a href="#annotated-cell-2-5" aria-hidden="true" tabindex="-1"></a>pacman::p_load(here, httr2, sf, sfhotspot, tidyverse)</span>
+<span id="annotated-cell-2-6"><a href="#annotated-cell-2-6" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-2" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="1" data-code-annotation="7">To run R code in a Quarto document we need to tell Quarto that the code we have included is R code. We do that by surrounding the code with a code <em>fence</em>: for R code, the code fence is a line starting with <code>```{r}</code>. Note that this code <em>must</em> appear at the start of the line – if there are any spaces or other characters before the code fence, Quarto will not recognise it. We close each code chunk with the closing fence <code>```</code>, which must also be at the very start of a line.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="2" data-code-annotation="8">Code fences contain a code <em>chunk</em>. At the start of a code chunk, we can specify different options to control how the chunk is run, where any output appears, etc. We specify these options in lines beginning <code>#|</code> (note the space after the <code>|</code> character). It’s almost always useful to specify a label for each chunk using <code>#| label:</code>, since when we render the complete document that chunk label will be used in any error messages (making errors much easier to find in long documents).</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="3" data-code-annotation="9">One thing we can specify at the start of a code chunk is how any output produced by the code should be displayed. It is important to do this to make sure that no raw R messages, warnings, etc. appear in our finished report, since a non-technical audience would probably be confused by that. For this chunk we don’t want any output to appear, so we specify <code>output: false</code> so that no ordinary text output from this chunk is printed. Messages and warnings have separate options; read and investigate any warnings that appear when rendering.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="5" data-code-annotation="10">Inside the chunk we load all the packages we need for this script: <strong><a href="https://here.r-lib.org/">here</a></strong> allows us to specify where to find files in the workspace; <strong><a href="https://httr2.r-lib.org">httr2</a></strong> downloads data from the internet; <strong><a href="https://r-spatial.github.io/sf/">sf</a></strong> handles spatial objects; <strong><a href="https://pkgs.lesscrime.info/sfhotspot/">sfhotspot</a></strong> calculates and maps hotspots; <strong><a href="https://tidyverse.tidyverse.org">tidyverse</a></strong> provides tools for reading, wrangling and plotting data. See <a href="https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-loading-packages">Loading packages</a>.</span>
+</dd>
+</dl>
+</section>
+<section id="step-3-download-the-original-data" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-download-the-original-data">Step 3: Download the original data</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-3-1"><a href="#annotated-cell-3-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-3-2"><a href="#annotated-cell-3-2" aria-hidden="true" tabindex="-1"></a>#| label: download-data</span>
+<span id="annotated-cell-3-3"><a href="#annotated-cell-3-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-3-4"><a href="#annotated-cell-3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-3-5"><a href="#annotated-cell-3-5" aria-hidden="true" tabindex="-1"></a># Load crime data</span>
+<span id="annotated-cell-3-6"><a href="#annotated-cell-3-6" aria-hidden="true" tabindex="-1"></a>request(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-3-7" class="code-annotation-target"><a href="#annotated-cell-3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-3-8"><a href="#annotated-cell-3-8" aria-hidden="true" tabindex="-1"></a>  "https://mpjashby.github.io/crimemappingdata/czechia_mcycle_thefts.gpkg"</span>
+<span id="annotated-cell-3-9"><a href="#annotated-cell-3-9" aria-hidden="true" tabindex="-1"></a>) |&gt;</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="12" onclick="event.preventDefault();">12</a><span id="annotated-cell-3-10" class="code-annotation-target"><a href="#annotated-cell-3-10" aria-hidden="true" tabindex="-1"></a>  req_perform(path = here("data", "raw", "czechia_mcycle_thefts.gpkg"))</span>
+<span id="annotated-cell-3-11"><a href="#annotated-cell-3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-3-12"><a href="#annotated-cell-3-12" aria-hidden="true" tabindex="-1"></a># Load Prague boundary</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="13" onclick="event.preventDefault();">13</a><span id="annotated-cell-3-13" class="code-annotation-target"><a href="#annotated-cell-3-13" aria-hidden="true" tabindex="-1"></a>request("https://mpjashby.github.io/crimemappingdata/praha_boundary.zip") |&gt;</span>
+<span id="annotated-cell-3-14"><a href="#annotated-cell-3-14" aria-hidden="true" tabindex="-1"></a>  req_perform(path = here("data", "raw", "praha_boundary.zip"))</span>
+<span id="annotated-cell-3-15"><a href="#annotated-cell-3-15" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-3" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="7" data-code-annotation="11"><code>request()</code> specifies the URL of the file to download. The pipe operator (<code>|&gt;</code>) passes that request to the next function. See <a href="https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-load-data">Downloading and loading data</a>; <a href="https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-pipe-operator">Stringing functions together</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="10" data-code-annotation="12"><code>req_perform()</code> performs the download that was set up by <code>request()</code>. <code>here()</code> specifies where the original file should be saved, relative to the <code>crime_mapping</code> workspace. Keeping the original data in <code>data/raw</code> means we can return to it if we make a mistake while wrangling the data. See <a href="https://books.lesscrime.info/learncrimemapping/2026/01_getting_started/index.html#sec-create-project">Keeping your files organised</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="13">13</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="13" data-code-annotation="13">Download the city boundary in the same way. This file is a ZIP archive which (as we’ll see below) contains the files that make up a shapefile, so we will need to unzip it before reading the boundary. See <a href="https://books.lesscrime.info/learncrimemapping/2026/12_place_data/index.html#sec-place-shapefiles">Shapefiles</a>.</span>
+</dd>
+</dl>
+</section>
+<section id="step-4-load-and-prepare-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-load-and-prepare-the-data">Step 4: Load and prepare the data</h2>
+<p>The crime data contain incidents from across Czechia between 2020 and 2022. We first keep the year required for the report, then prepare both spatial datasets to use the same coordinate reference system.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-4-1"><a href="#annotated-cell-4-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-4-2"><a href="#annotated-cell-4-2" aria-hidden="true" tabindex="-1"></a>#| label: load-data</span>
+<span id="annotated-cell-4-3"><a href="#annotated-cell-4-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-4-4"><a href="#annotated-cell-4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-4-5"><a href="#annotated-cell-4-5" aria-hidden="true" tabindex="-1"></a># Load thefts ----</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="14" onclick="event.preventDefault();">14</a><span id="annotated-cell-4-6" class="code-annotation-target"><a href="#annotated-cell-4-6" aria-hidden="true" tabindex="-1"></a>thefts &lt;- here("data", "raw", "czechia_mcycle_thefts.gpkg") |&gt;</span>
+<span id="annotated-cell-4-7"><a href="#annotated-cell-4-7" aria-hidden="true" tabindex="-1"></a>  read_sf() |&gt;</span>
+<span id="annotated-cell-4-8"><a href="#annotated-cell-4-8" aria-hidden="true" tabindex="-1"></a>  # Keep only 2022 crimes</span>
+<span id="annotated-cell-4-9"><a href="#annotated-cell-4-9" aria-hidden="true" tabindex="-1"></a>  # Note: we use `as_date()` to convert the `date` column from a date-time</span>
+<span id="annotated-cell-4-10"><a href="#annotated-cell-4-10" aria-hidden="true" tabindex="-1"></a>  # object to a date object, since otherwise the use of `ymd("2022-12-31")`</span>
+<span id="annotated-cell-4-11"><a href="#annotated-cell-4-11" aria-hidden="true" tabindex="-1"></a>  # would mean the filter would exclude crimes that occurred at any time after</span>
+<span id="annotated-cell-4-12"><a href="#annotated-cell-4-12" aria-hidden="true" tabindex="-1"></a>  # midnight on 31 December 2022</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="15" onclick="event.preventDefault();">15</a><span id="annotated-cell-4-13" class="code-annotation-target"><a href="#annotated-cell-4-13" aria-hidden="true" tabindex="-1"></a>  filter(between(as_date(date), ymd("2022-01-01"), ymd("2022-12-31"))) |&gt;</span>
+<span id="annotated-cell-4-14"><a href="#annotated-cell-4-14" aria-hidden="true" tabindex="-1"></a>  # Transform the data to an appropriate CRS for Prague, chosen by using</span>
+<span id="annotated-cell-4-15"><a href="#annotated-cell-4-15" aria-hidden="true" tabindex="-1"></a>  # `crsuggest::suggest_crs()` on the result of this pipeline up to this point</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="16" onclick="event.preventDefault();">16</a><span id="annotated-cell-4-16" class="code-annotation-target"><a href="#annotated-cell-4-16" aria-hidden="true" tabindex="-1"></a>  st_transform("EPSG:8044")</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-4" data-target-annotation="14">14</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="6" data-code-annotation="14"><code>here()</code> specifies the location of the downloaded file. <code>&lt;-</code> stores the result of the whole pipeline as <code>thefts</code>. <code>read_sf()</code> from <a href="https://r-spatial.github.io/sf/">sf</a> reads the data (<code>.gpkg</code> means the file is in geopackage format). See <a href="https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#sec-naming-objects">Naming objects</a>; <a href="https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-reading-spatial-data">Reading spatial data</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="15">15</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="13" data-code-annotation="15">We now create a dataset that contains only the rows that contain crimes from 2022. <code>between()</code> includes both its lower and upper limits, while <code>ymd()</code> converts each year-month-day text value into a date. The source column contains dates <em>and times</em>, so <code>as_date(date)</code> first removes the time component. Otherwise, an upper limit of midnight at the start of 31 December would exclude incidents later that day. Since the use of <code>as_date()</code> might otherwise seem unexpected, we include a comment on the line above to explain this. See <a href="https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#sec-filter-data">Filtering rows</a>; <a href="https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-mutate">Transforming values</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="16">16</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="16" data-code-annotation="16"><code>st_transform()</code> transforms spatial data to use a coordinate reference system that is appropriate for the purpose we want to use it for. In the case of this analysis this needs to be a projected coordinate reference system suitable for Prague, with coordinates measured in metres. We use “EPSG:8044” so that we can specify grid sizes and distances in metres. The comment above this line notes the CRS was chosen using <code>crsuggest::suggest_crs()</code>. Note that since we don’t need to run <code>crsuggest::suggest_crs()</code> every time we render the document (only once, to find the correct CRS), this code was run in the console instead of in this script. See <a href="https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-your-first-crime-map-transforming-the-coordinate-reference-system">Transforming the coordinate reference system</a>; <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-choosing-projected-crs">Choosing a projected coordinate reference system</a>.</span>
+</dd>
+</dl>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-5"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-5-1"><a href="#annotated-cell-5-1" aria-hidden="true" tabindex="-1"></a># Load Prague boundary ----</span>
+<span id="annotated-cell-5-2"><a href="#annotated-cell-5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-5-3"><a href="#annotated-cell-5-3" aria-hidden="true" tabindex="-1"></a># Create a temporary directory to unzip the boundary data into</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="17" onclick="event.preventDefault();">17</a><span id="annotated-cell-5-4" class="code-annotation-target"><a href="#annotated-cell-5-4" aria-hidden="true" tabindex="-1"></a>boundary_dir &lt;- str_glue("{tempdir()}/praha_boundary")</span>
+<span id="annotated-cell-5-5"><a href="#annotated-cell-5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-5-6"><a href="#annotated-cell-5-6" aria-hidden="true" tabindex="-1"></a># Unzip the boundary data to the temporary directory. We can use </span>
+<span id="annotated-cell-5-7"><a href="#annotated-cell-5-7" aria-hidden="true" tabindex="-1"></a># `dir(boundary_dir)` after unzipping to find out the name of the shapefile we </span>
+<span id="annotated-cell-5-8"><a href="#annotated-cell-5-8" aria-hidden="true" tabindex="-1"></a># want to load. In this case, it is `praha_boundary.shp`.</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="18" onclick="event.preventDefault();">18</a><span id="annotated-cell-5-9" class="code-annotation-target"><a href="#annotated-cell-5-9" aria-hidden="true" tabindex="-1"></a>unzip(</span>
+<span id="annotated-cell-5-10"><a href="#annotated-cell-5-10" aria-hidden="true" tabindex="-1"></a>  zipfile = here("data", "raw", "praha_boundary.zip"),</span>
+<span id="annotated-cell-5-11"><a href="#annotated-cell-5-11" aria-hidden="true" tabindex="-1"></a>  exdir = boundary_dir</span>
+<span id="annotated-cell-5-12"><a href="#annotated-cell-5-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="annotated-cell-5-13"><a href="#annotated-cell-5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-5-14"><a href="#annotated-cell-5-14" aria-hidden="true" tabindex="-1"></a># Load the boundary shapefile by combining the boundary directory we created</span>
+<span id="annotated-cell-5-15"><a href="#annotated-cell-5-15" aria-hidden="true" tabindex="-1"></a># earlier with the file name we discovered in the previous step</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="19" onclick="event.preventDefault();">19</a><span id="annotated-cell-5-16" class="code-annotation-target"><a href="#annotated-cell-5-16" aria-hidden="true" tabindex="-1"></a>boundary &lt;- str_glue("{boundary_dir}/praha_boundary.shp") |&gt;</span>
+<span id="annotated-cell-5-17"><a href="#annotated-cell-5-17" aria-hidden="true" tabindex="-1"></a>  read_sf() |&gt;</span>
+<span id="annotated-cell-5-18"><a href="#annotated-cell-5-18" aria-hidden="true" tabindex="-1"></a>  # Transform the data to use the same CRS as the thefts data</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="20" onclick="event.preventDefault();">20</a><span id="annotated-cell-5-19" class="code-annotation-target"><a href="#annotated-cell-5-19" aria-hidden="true" tabindex="-1"></a>  st_transform("EPSG:8044")</span>
+<span id="annotated-cell-5-20"><a href="#annotated-cell-5-20" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-5" data-target-annotation="17">17</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="4" data-code-annotation="17">Use <code>str_glue()</code> to create a text value that we can use as the path for the extracted boundary files. <code>tempdir()</code> gives the location of R’s temporary directory, and <code>str_glue()</code> inserts that location in place of <code>{tempdir()}</code>. The downloaded ZIP file remains unchanged in <code>data/raw</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="18">18</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="9" data-code-annotation="18"><code>unzip()</code> extracts the archive into the directory we specified with <code>boundary_dir</code>. A shapefile consists of several files that must stay together, so we extract the whole archive. The commented code shows how we can inspect the extracted files to find the name of the file we need to load.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="19">19</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="16" data-code-annotation="19">Use <code>str_glue()</code> to create a text value that we can use as the path to <code>praha_boundary.shp</code>. <code>read_sf()</code> from <a href="https://r-spatial.github.io/sf/">sf</a> reads the data (<code>.shp</code> means the file is in shapefile format). R uses the accompanying shapefile files automatically.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="20">20</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="19" data-code-annotation="20"><code>st_transform()</code> transforms spatial data to use a coordinate reference system that is appropriate for the purpose we want to use it for. In this case we use “EPSG:8044” to match the theft locations, so that the spatial operations in the next chunk use matching coordinates.</span>
+</dd>
+</dl>
+</section>
+<section id="step-5-find-the-hotspots" class="level2">
+<h2 class="anchored" data-anchor-id="step-5-find-the-hotspots">Step 5: Find the hotspots</h2>
+<p>This chunk calculates both density and the Gi* statistic. They do different jobs: Gi* and its p-value determine which cells are shown at all, while density controls the colour of each cell on the map.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-6"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-6-1"><a href="#annotated-cell-6-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-6-2"><a href="#annotated-cell-6-2" aria-hidden="true" tabindex="-1"></a>#| label: find-hotspots</span>
+<span id="annotated-cell-6-3"><a href="#annotated-cell-6-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-6-4"><a href="#annotated-cell-6-4" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="21" onclick="event.preventDefault();">21</a><span id="annotated-cell-6-5" class="code-annotation-target"><a href="#annotated-cell-6-5" aria-hidden="true" tabindex="-1"></a>thefts_gistar &lt;- thefts |&gt;</span>
+<span id="annotated-cell-6-6"><a href="#annotated-cell-6-6" aria-hidden="true" tabindex="-1"></a>  # Clip thefts data to the Prague city boundary, since the original data</span>
+<span id="annotated-cell-6-7"><a href="#annotated-cell-6-7" aria-hidden="true" tabindex="-1"></a>  # contains data for the whole country</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="22" onclick="event.preventDefault();">22</a><span id="annotated-cell-6-8" class="code-annotation-target"><a href="#annotated-cell-6-8" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(boundary) |&gt;</span>
+<span id="annotated-cell-6-9"><a href="#annotated-cell-6-9" aria-hidden="true" tabindex="-1"></a>  # Estimate density and Gi* value for each grid cell</span>
+<span id="annotated-cell-6-10"><a href="#annotated-cell-6-10" aria-hidden="true" tabindex="-1"></a>  hotspot_gistar(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="23" onclick="event.preventDefault();">23</a><span id="annotated-cell-6-11" class="code-annotation-target"><a href="#annotated-cell-6-11" aria-hidden="true" tabindex="-1"></a>    grid = hotspot_grid(boundary, cell_size = 350),</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="24" onclick="event.preventDefault();">24</a><span id="annotated-cell-6-12" class="code-annotation-target"><a href="#annotated-cell-6-12" aria-hidden="true" tabindex="-1"></a>    bandwidth_adjust = 0.5</span>
+<span id="annotated-cell-6-13"><a href="#annotated-cell-6-13" aria-hidden="true" tabindex="-1"></a>  ) |&gt;</span>
+<span id="annotated-cell-6-14"><a href="#annotated-cell-6-14" aria-hidden="true" tabindex="-1"></a>  # Keep only the statistically significant (`pvalue &lt; 0.05`) hotspots</span>
+<span id="annotated-cell-6-15"><a href="#annotated-cell-6-15" aria-hidden="true" tabindex="-1"></a>  # (`gistar &gt; 0`)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="25" onclick="event.preventDefault();">25</a><span id="annotated-cell-6-16" class="code-annotation-target"><a href="#annotated-cell-6-16" aria-hidden="true" tabindex="-1"></a>  filter(pvalue &lt; 0.05, gistar &gt; 0) |&gt;</span>
+<span id="annotated-cell-6-17"><a href="#annotated-cell-6-17" aria-hidden="true" tabindex="-1"></a>  # Remove any parts of the Gi* layer that are outside the city boundary</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="26" onclick="event.preventDefault();">26</a><span id="annotated-cell-6-18" class="code-annotation-target"><a href="#annotated-cell-6-18" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(boundary)</span>
+<span id="annotated-cell-6-19"><a href="#annotated-cell-6-19" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-6" data-target-annotation="21">21</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="5" data-code-annotation="21">Start a new pipeline based on the theft locations stored in the <code>thefts</code> object. <code>&lt;-</code> stores the result of the whole pipeline as <code>thefts_gistar</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="22">22</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="8" data-code-annotation="22">Keep only thefts within Prague <em>before</em> calculating Gi<em>. Gi</em> is a relative measure, so calculating it for the whole country and then displaying only Prague would answer a different question. We want to identify concentrations relative to the city. See <a href="https://books.lesscrime.info/learncrimemapping/2026/13_mapping_hotspots/index.html#sec-gi-hotspots">Finding hotspots using Gi*</a>; <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-clipping-map-layers">Clipping map layers</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="23">23</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="11" data-code-annotation="23"><code>hotspot_gistar()</code> counts thefts in grid cells, calculates Gi* and its p-value, and estimates density. <code>hotspot_grid()</code> creates a grid based on the city boundary. Since the data use metre coordinates, <code>cell_size = 350</code> gives square cells with sides 350 metres long. See <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#specifying-a-grid-for-kernel-density-estimation">Specifying a grid for kernel density estimation</a>; <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-mapping-crime-patterns-fine-tuning-cell-size-and-bandwidth">Fine-tuning cell size and bandwidth</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="24">24</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="12" data-code-annotation="24"><code>bandwidth_adjust = 0.5</code> uses half the automatically selected KDE bandwidth, giving a more detailed density surface than the default. It changes the smoothing of the density estimates, rather than the Gi* calculation. Cell size and bandwidth are analytical choices: try different values of both and choose a balance between showing useful local detail and producing a surface that is too fragmented or too smooth. These values are one reasonable choice for this specimen.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="25">25</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="16" data-code-annotation="25">Keep cells meeting <em>both</em> the conditions <code>pvalue &lt; 0.05</code> and <code>gistar &gt; 0</code>. <code>pvalue &lt; 0.05</code> selects grid cells that have higher concentrations of thefts than we would expect by chance, and <code>gistar &gt; 0</code> selects hotspots rather than coldspots.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="26">26</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="18" data-code-annotation="26">Clip the resulting cells to the city boundary so that the density layer ends at that boundary.</span>
+</dd>
+</dl>
+</section>
+<section id="step-6-write-the-report-text" class="level2">
+<h2 class="anchored" data-anchor-id="step-6-write-the-report-text">Step 6: Write the report text</h2>
+<p>This is the first part of the Quarto file that is not part of a code chunk. Since we have set <code>output: false</code> for all the code chunks above this point, that also means this will be the first content that appears in the report itself.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>@fig-map-hotspots shows the hotspots of two-wheeled vehicle thefts in Prague in 2022. The highest density of thefts appears to be along both sides of the Vltava river, in the New Town and Smíchov districts, particularly between the Legií (Legion) Bridge and Výtoň ferry stop. There are also concentrations of theft in other areas of the New Town and further east in the Vršovice neighbourhood.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>@fig-map-hotspots</code> refers to the figure chunk labelled <code>fig-map-hotspots</code> below. Quarto replaces it with the correct figure number when rendering. Cross-references mean we do not need to update figure numbers manually if the report changes.</p>
+<p>The paragraph identifies neighbourhoods and landmarks, rather than simply saying that thefts are concentrated in the centre. Use the map and geographic reference information to check these descriptions.</p>
+</section>
+<section id="step-7-draw-and-format-the-map" class="level2">
+<h2 class="anchored" data-anchor-id="step-7-draw-and-format-the-map">Step 7: Draw and format the map</h2>
+<p>The final chunk constructs an outside-city mask and then draws the map. The mask is an additional design choice: it fades the surrounding area to give Prague greater visual prominence.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-8"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-8-1"><a href="#annotated-cell-8-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="27" onclick="event.preventDefault();">27</a><span id="annotated-cell-8-2" class="code-annotation-target"><a href="#annotated-cell-8-2" aria-hidden="true" tabindex="-1"></a>#| label: fig-map-hotspots</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="28" onclick="event.preventDefault();">28</a><span id="annotated-cell-8-3" class="code-annotation-target"><a href="#annotated-cell-8-3" aria-hidden="true" tabindex="-1"></a>#| out-width: 100%</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="29" onclick="event.preventDefault();">29</a><span id="annotated-cell-8-4" class="code-annotation-target"><a href="#annotated-cell-8-4" aria-hidden="true" tabindex="-1"></a>#| fig-cap: "Two-wheeled vehicle thefts were most concentrated along the Vltava river in central Prague in 2022"</span>
+<span id="annotated-cell-8-5"><a href="#annotated-cell-8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-8-6"><a href="#annotated-cell-8-6" aria-hidden="true" tabindex="-1"></a># Create a layer we can use to 'mask' the base map outside the city, to give</span>
+<span id="annotated-cell-8-7"><a href="#annotated-cell-8-7" aria-hidden="true" tabindex="-1"></a># more visual prominence to the city itself. We do this by creating a polygon</span>
+<span id="annotated-cell-8-8"><a href="#annotated-cell-8-8" aria-hidden="true" tabindex="-1"></a># that covers a large area around the city, then subtracting the city boundary</span>
+<span id="annotated-cell-8-9"><a href="#annotated-cell-8-9" aria-hidden="true" tabindex="-1"></a># from it.</span>
+<span id="annotated-cell-8-10"><a href="#annotated-cell-8-10" aria-hidden="true" tabindex="-1"></a>prague_mask &lt;- boundary |&gt;</span>
+<span id="annotated-cell-8-11"><a href="#annotated-cell-8-11" aria-hidden="true" tabindex="-1"></a>  # Keep only the polygon (geometry) that makes up the city boundary, since if</span>
+<span id="annotated-cell-8-12"><a href="#annotated-cell-8-12" aria-hidden="true" tabindex="-1"></a>  # we use the original object (which also contains other columns) we would get</span>
+<span id="annotated-cell-8-13"><a href="#annotated-cell-8-13" aria-hidden="true" tabindex="-1"></a>  # a warning about how those attributes should be treated when changing the</span>
+<span id="annotated-cell-8-14"><a href="#annotated-cell-8-14" aria-hidden="true" tabindex="-1"></a>  # geometry</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="30" onclick="event.preventDefault();">30</a><span id="annotated-cell-8-15" class="code-annotation-target"><a href="#annotated-cell-8-15" aria-hidden="true" tabindex="-1"></a>  st_geometry() |&gt;</span>
+<span id="annotated-cell-8-16"><a href="#annotated-cell-8-16" aria-hidden="true" tabindex="-1"></a>  # Expand the city boundary by 100 km in all directions, to create a polygon</span>
+<span id="annotated-cell-8-17"><a href="#annotated-cell-8-17" aria-hidden="true" tabindex="-1"></a>  # that covers a large area around the city</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="31" onclick="event.preventDefault();">31</a><span id="annotated-cell-8-18" class="code-annotation-target"><a href="#annotated-cell-8-18" aria-hidden="true" tabindex="-1"></a>  st_buffer(100000) |&gt;</span>
+<span id="annotated-cell-8-19"><a href="#annotated-cell-8-19" aria-hidden="true" tabindex="-1"></a>  # Subtract the city boundary from the expanded polygon, to create a 'donut'</span>
+<span id="annotated-cell-8-20"><a href="#annotated-cell-8-20" aria-hidden="true" tabindex="-1"></a>  # shape that covers the area outside the city</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="32" onclick="event.preventDefault();">32</a><span id="annotated-cell-8-21" class="code-annotation-target"><a href="#annotated-cell-8-21" aria-hidden="true" tabindex="-1"></a>  st_difference(st_geometry(boundary))</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-8" data-target-annotation="27">27</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="2" data-code-annotation="27">This chunk produces a figure, which means we need to do a couple of things differently to the previous chunks. First, the chunk label must start with <code>fig-</code> so that Quarto understands it will produce a figure that we can refer to elsewhere in the report using (in this case) <code>@fig-map-hotspots</code>. You can see we have already done that in the text above the figure. Quarto will automatically convert the cross-reference <code>@fig-map-hotspots</code> into (in this case) the text ‘Figure 1’. Secondly, note that for this code chunk we have <em>not</em> set <code>output: false</code> because we want the output from the chunk (the map) to appear in the report.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="28">28</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="3" data-code-annotation="28">The <code>#| out-width: 100%</code> chunk option specifies that we want the map to occupy the full width of the text column in the report. It is usually a good idea to make maps as big as reasonably possible so that readers can see a reasonable level of detail.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="29">29</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="4" data-code-annotation="29">We can use the <code>#| fig-cap:</code> chunk option to provide a caption that will appear above the figure because we have set <code>cap-location: top</code> in the YAML header. The caption states the main finding, identifies the crime type and gives the year. This supplies the map’s heading without adding a separate title inside the plot. Note that the caption is written as a single line of text, even though it is longer than 80 characters. Quarto will automatically wrap the text to fit the page width.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="30">30</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="15" data-code-annotation="30"><code>st_geometry()</code> extracts just the boundary’s shape. The mask does not need its attribute columns, and removing them avoids a warning about how those attributes should be treated when changing the geometry. See <a href="https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-spatial-data">Spatial data in R</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="31">31</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="18" data-code-annotation="31"><code>st_buffer(100000)</code> expands the boundary by 100,000 metres (100 km). This creates a shape large enough to cover the area surrounding the city in our map.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="32">32</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="21" data-code-annotation="32"><code>st_difference()</code> subtracts the original city shape from the expanded shape, leaving a hole where Prague is. Using <code>st_geometry(boundary)</code> supplies only the shape to subtract.</span>
+</dd>
+</dl>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-9"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-9-1"><a href="#annotated-cell-9-1" aria-hidden="true" tabindex="-1"></a>hotspot_map(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="33" onclick="event.preventDefault();">33</a><span id="annotated-cell-9-2" class="code-annotation-target"><a href="#annotated-cell-9-2" aria-hidden="true" tabindex="-1"></a>  thefts_gistar,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="34" onclick="event.preventDefault();">34</a><span id="annotated-cell-9-3" class="code-annotation-target"><a href="#annotated-cell-9-3" aria-hidden="true" tabindex="-1"></a>  sign = "hot",</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="35" onclick="event.preventDefault();">35</a><span id="annotated-cell-9-4" class="code-annotation-target"><a href="#annotated-cell-9-4" aria-hidden="true" tabindex="-1"></a>  basemap_type = "cartolight",</span>
+<span id="annotated-cell-9-5"><a href="#annotated-cell-9-5" aria-hidden="true" tabindex="-1"></a>  # Set the zoom level of the base map manually, since we want a bit more</span>
+<span id="annotated-cell-9-6"><a href="#annotated-cell-9-6" aria-hidden="true" tabindex="-1"></a>  # detail than the default zoom level gives us. Manually setting the base map</span>
+<span id="annotated-cell-9-7"><a href="#annotated-cell-9-7" aria-hidden="true" tabindex="-1"></a>  # zoom level requires some trial and error.</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="36" onclick="event.preventDefault();">36</a><span id="annotated-cell-9-8" class="code-annotation-target"><a href="#annotated-cell-9-8" aria-hidden="true" tabindex="-1"></a>  basemap_zoom = 12,</span>
+<span id="annotated-cell-9-9"><a href="#annotated-cell-9-9" aria-hidden="true" tabindex="-1"></a>  caption = str_glue(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="37" onclick="event.preventDefault();">37</a><span id="annotated-cell-9-10" class="code-annotation-target"><a href="#annotated-cell-9-10" aria-hidden="true" tabindex="-1"></a>    "Data: Police of the Czech Republic, State Administration of Land ",</span>
+<span id="annotated-cell-9-11"><a href="#annotated-cell-9-11" aria-hidden="true" tabindex="-1"></a>    "Surveying and Cadastre"</span>
+<span id="annotated-cell-9-12"><a href="#annotated-cell-9-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="annotated-cell-9-13"><a href="#annotated-cell-9-13" aria-hidden="true" tabindex="-1"></a>) +</span>
+<span id="annotated-cell-9-14"><a href="#annotated-cell-9-14" aria-hidden="true" tabindex="-1"></a>  # Add the mask and make it semi-transparent</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="38" onclick="event.preventDefault();">38</a><span id="annotated-cell-9-15" class="code-annotation-target"><a href="#annotated-cell-9-15" aria-hidden="true" tabindex="-1"></a>  geom_sf(data = prague_mask, alpha = 0.6, colour = NA, fill = "white") +</span>
+<span id="annotated-cell-9-16"><a href="#annotated-cell-9-16" aria-hidden="true" tabindex="-1"></a>  # Add city boundary, specifying the colour using `aes()` so that this layer</span>
+<span id="annotated-cell-9-17"><a href="#annotated-cell-9-17" aria-hidden="true" tabindex="-1"></a>  # appears on the map legend.</span>
+<span id="annotated-cell-9-18"><a href="#annotated-cell-9-18" aria-hidden="true" tabindex="-1"></a>  geom_sf(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="39" onclick="event.preventDefault();">39</a><span id="annotated-cell-9-19" class="code-annotation-target"><a href="#annotated-cell-9-19" aria-hidden="true" tabindex="-1"></a>    aes(colour = "City of Prague"),</span>
+<span id="annotated-cell-9-20"><a href="#annotated-cell-9-20" aria-hidden="true" tabindex="-1"></a>    data = boundary,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="40" onclick="event.preventDefault();">40</a><span id="annotated-cell-9-21" class="code-annotation-target"><a href="#annotated-cell-9-21" aria-hidden="true" tabindex="-1"></a>    fill = NA,</span>
+<span id="annotated-cell-9-22"><a href="#annotated-cell-9-22" aria-hidden="true" tabindex="-1"></a>    # Use a line (rather than the default square) to represent this layer in the</span>
+<span id="annotated-cell-9-23"><a href="#annotated-cell-9-23" aria-hidden="true" tabindex="-1"></a>    # legend</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="41" onclick="event.preventDefault();">41</a><span id="annotated-cell-9-24" class="code-annotation-target"><a href="#annotated-cell-9-24" aria-hidden="true" tabindex="-1"></a>    key_glyph = "path"</span>
+<span id="annotated-cell-9-25"><a href="#annotated-cell-9-25" aria-hidden="true" tabindex="-1"></a>  ) +</span>
+<span id="annotated-cell-9-26"><a href="#annotated-cell-9-26" aria-hidden="true" tabindex="-1"></a>  # Control appearance of city boundary colour, since we have used `aes()` in</span>
+<span id="annotated-cell-9-27"><a href="#annotated-cell-9-27" aria-hidden="true" tabindex="-1"></a>  # the call to `geom_sf()`, which means we have to control the appearance via</span>
+<span id="annotated-cell-9-28"><a href="#annotated-cell-9-28" aria-hidden="true" tabindex="-1"></a>  # `scale_*()`</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="42" onclick="event.preventDefault();">42</a><span id="annotated-cell-9-29" class="code-annotation-target"><a href="#annotated-cell-9-29" aria-hidden="true" tabindex="-1"></a>  scale_colour_manual(values = c("City of Prague" = "grey50")) +</span>
+<span id="annotated-cell-9-30"><a href="#annotated-cell-9-30" aria-hidden="true" tabindex="-1"></a>  # Remove the legend title for the city boundary colour, since it would just</span>
+<span id="annotated-cell-9-31"><a href="#annotated-cell-9-31" aria-hidden="true" tabindex="-1"></a>  # duplicate the label we've already created using `aes()`</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="43" onclick="event.preventDefault();">43</a><span id="annotated-cell-9-32" class="code-annotation-target"><a href="#annotated-cell-9-32" aria-hidden="true" tabindex="-1"></a>  labs(colour = NULL) +</span>
+<span id="annotated-cell-9-33"><a href="#annotated-cell-9-33" aria-hidden="true" tabindex="-1"></a>  # Resize the colour bar in the legend, since the default size is too large</span>
+<span id="annotated-cell-9-34"><a href="#annotated-cell-9-34" aria-hidden="true" tabindex="-1"></a>  guides(</span>
+<span id="annotated-cell-9-35"><a href="#annotated-cell-9-35" aria-hidden="true" tabindex="-1"></a>    fill = guide_colourbar(</span>
+<span id="annotated-cell-9-36"><a href="#annotated-cell-9-36" aria-hidden="true" tabindex="-1"></a>      theme = theme(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="44" onclick="event.preventDefault();">44</a><span id="annotated-cell-9-37" class="code-annotation-target"><a href="#annotated-cell-9-37" aria-hidden="true" tabindex="-1"></a>        legend.key.height = unit(0.2, "cm"),</span>
+<span id="annotated-cell-9-38"><a href="#annotated-cell-9-38" aria-hidden="true" tabindex="-1"></a>        legend.key.width = unit(2, "cm")</span>
+<span id="annotated-cell-9-39"><a href="#annotated-cell-9-39" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="annotated-cell-9-40"><a href="#annotated-cell-9-40" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="annotated-cell-9-41"><a href="#annotated-cell-9-41" aria-hidden="true" tabindex="-1"></a>  ) +</span>
+<span id="annotated-cell-9-42"><a href="#annotated-cell-9-42" aria-hidden="true" tabindex="-1"></a>  theme(</span>
+<span id="annotated-cell-9-43"><a href="#annotated-cell-9-43" aria-hidden="true" tabindex="-1"></a>    # Move the legend to the bottom of the map so there is more horizontal</span>
+<span id="annotated-cell-9-44"><a href="#annotated-cell-9-44" aria-hidden="true" tabindex="-1"></a>    # space for the map itself</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="45" onclick="event.preventDefault();">45</a><span id="annotated-cell-9-45" class="code-annotation-target"><a href="#annotated-cell-9-45" aria-hidden="true" tabindex="-1"></a>    legend.position = "bottom",</span>
+<span id="annotated-cell-9-46"><a href="#annotated-cell-9-46" aria-hidden="true" tabindex="-1"></a>    # Make caption and legend text smaller, since in a PDF document the text</span>
+<span id="annotated-cell-9-47"><a href="#annotated-cell-9-47" aria-hidden="true" tabindex="-1"></a>    # can otherwise appear too large</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="46" onclick="event.preventDefault();">46</a><span id="annotated-cell-9-48" class="code-annotation-target"><a href="#annotated-cell-9-48" aria-hidden="true" tabindex="-1"></a>    legend.text = element_text(size = 7),</span>
+<span id="annotated-cell-9-49"><a href="#annotated-cell-9-49" aria-hidden="true" tabindex="-1"></a>    legend.title = element_text(size = 7),</span>
+<span id="annotated-cell-9-50"><a href="#annotated-cell-9-50" aria-hidden="true" tabindex="-1"></a>    plot.caption = element_text(size = 6)</span>
+<span id="annotated-cell-9-51"><a href="#annotated-cell-9-51" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="annotated-cell-9-52"><a href="#annotated-cell-9-52" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-9" data-target-annotation="33">33</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="2" data-code-annotation="33"><code>hotspot_map()</code> creates a map using the prepared spatial data. It returns a ggplot2 plot, to which we can add layers, scales and formatting with <code>+</code>. See <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-kde">Mapping crime density</a>; <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-other-layers">Adding more layers</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="34">34</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="3" data-code-annotation="34"><code>sign = "hot"</code> requests the hotspot view. This uses a sequential density scale with darker blue for higher density. The data have already been filtered to significant hotspots; this argument also makes the intended map style explicit. See <a href="https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-colour">Using colour to show density</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="35">35</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="4" data-code-annotation="35"><code>basemap_type = "cartolight"</code> adds a base map to the plot, using map tiles from CARTO. The pale base map is less visually prominent so that the crime-data layer is the most prominent layer on the map. The density layer is semi-transparent by default when using <code>hotspot_map()</code> with a base map, so the geography remains visible beneath it. See <a href="https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-base-maps">Base maps</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="36">36</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="8" data-code-annotation="36"><code>basemap_zoom = 12</code> chooses the base-map detail level. Higher zoom levels show more detail but require more tiles, and their labels can become very small when the map is reduced to fit a PDF. Compare the rendered result when choosing a zoom level.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="37">37</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="10" data-code-annotation="37"><strong><code>caption</code></strong> adds the source acknowledgement as text on the map. <code>str_glue()</code> joins the two text strings into a single caption without a line break. <code>hotspot_map()</code> also retains the density explanation and adds the base-map attribution. This caption serves a different purpose from the Quarto figure caption above the map. See <a href="https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-captions">Using captions to add author and other information</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="38">38</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="15" data-code-annotation="38">Add the mask above the base map. <code>fill = "white"</code> and <code>alpha = 0.6</code> make the mask semi-transparent, making the base map outside Prague less visually prominent so that the crime-data layer is the most prominent layer on the map. <code>colour = NA</code> removes the mask’s outline. The hole in the mask leaves the city itself visible. See <a href="https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-aesthetics">Controlling aesthetics</a>; <a href="https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-visual-hierarchy">Visual hierarchy</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="39">39</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="19" data-code-annotation="39">Add the city boundary. Putting the text <code>"City of Prague"</code> inside <code>aes(colour = ...)</code> creates a legend entry for this layer, rather than treating the text as the name of a colour.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="40">40</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="21" data-code-annotation="40"><code>fill = NA</code> lets the base map and density layer show through by drawing only the boundary outline.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="41">41</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="24" data-code-annotation="41"><code>key_glyph = "path"</code> represents the boundary with a line in the legend, rather than the default square used for polygon layers.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="42">42</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="29" data-code-annotation="42"><code>scale_colour_manual()</code> gives that boundary entry a grey colour. The density layer uses the separate <em>fill</em> scale, so its colours are unaffected.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="43">43</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="32" data-code-annotation="43"><code>labs(colour = NULL)</code> removes the boundary legend’s title, leaving only the label “City of Prague”. See <a href="https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-context-changing-the-legend-title">Changing the legend title</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="44">44</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="37" data-code-annotation="44"><code>guides(fill = guide_colourbar(...))</code> customises the density colour bar specifically. Its theme sets the bar’s height and width in centimetres, leaving the city-boundary legend unchanged. See <a href="https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-context-changing-the-appearance-of-titles-and-captions">Changing the appearance of titles and captions</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="45">45</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="45" data-code-annotation="45">Place the legends below the map to leave more horizontal space for the map itself.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="46">46</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="48" data-code-annotation="46">Adjust the legend text, legend title and plot caption sizes for the PDF. These sizes are in points. Always inspect the rendered document at a normal reading size to check that the text remains readable.</span>
+</dd>
+</dl>
+</section>
+<section id="step-8-render-and-check-the-report" class="level2">
+<h2 class="anchored" data-anchor-id="step-8-render-and-check-the-report">Step 8: Render and check the report</h2>
+<p>Save <code>prague_vehicle_thefts.qmd</code> and render it using the <strong>Preview</strong> button at the top-right of the Positron editor. Rendering runs the code in order, so the report should work without relying on objects you previously created in the Console. The downloads and base map require an internet connection.</p>
+<p>PDF output also requires a LaTeX installation. If you have not already installed TinyTeX, run <code>quarto install tinytex</code> in the Positron Terminal (<em>not</em> the R Console), then render again. See Quarto’s <a href="https://quarto.org/docs/output-formats/pdf-basics.html#prerequisites">PDF installation instructions</a>.</p>
+<p>Open <code>prague_vehicle_thefts.pdf</code> beside the Quarto file and compare it with the exercise checklist. Check that the figure reference resolves, the caption states the finding, the map and legends are readable, and no R code or raw output appears. If rendering produces an error or warning, use the chunk label to find the relevant code and investigate it before sharing the report.</p>
+<p>You can now return to your own solution and decide whether any of these choices would improve your code, map or explanation.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/books\.lesscrime\.info\/learncrimemapping\/2026\/exercises\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>2026 edition · Matt Ashby · CC BY 4.0</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

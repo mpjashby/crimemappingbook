@@ -3,7 +3,7 @@ listing: false
 format:
   html:
     code-overflow: wrap
-title: "Reporting violent crime in Japanese prefectures: specimen answer"
+title: "Violent crime in Japanese prefectures: specimen answer"
 ---
 
 [Return to the exercise](index.qmd).
@@ -21,7 +21,7 @@ title: "Reporting violent crime in Japanese prefectures: specimen answer"
 
 The first part of a Quarto document is the header, written in a format called YAML. This specifies a variety of document settings.
 
-```yaml
+```{.yaml code-line-numbers="false"}
 ---
 title: "Violent crime in Japanese prefectures, 2012" #<1>
 author: "Joe Bloggs" #<2>
@@ -34,18 +34,19 @@ execute: #<6>
   echo: false
 ---
 ```
-1. Specify a document title. A good title makes it easier for readers to understand what the report is about as soon as they open the document.
+1. Specify a document title. A good title makes it easier for readers to understand what the report is about as soon as they open the document. See [Quarto](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#quarto).
 2. Specify the document author to help readers understand who produced a document and who they should contact with any questions they have. If you were completing this exercise for an assessment that was going to be marked anonymously, you should follow the assessment instructions to keep your submission anonymous.
 3. Specify the date on which the report was produced, so that readers can make sure they are reading the most-recent version. The special value `today` tells Quarto to automatically insert today's date. The `date-format` specifies the format that should be used for the date: `D` specifies that the date should show the day of the month without leading zeros, `MMMM` that it should show the full month name, and `YYYY` that it should show the year using four digits.
-4. The `format:` header option specifies the file format that the report will be rendered into. This can either be a single value, such as `format: html` to produce a web page or `format: docx` to produce a Word document, or we can specify the format with additional options (as in the code here). In that case, `html` appears on the line _after_ `format:`, `html` is indented by two spaces and is followed by a colon -- that tells Quarto to look for additional options on the subsequent lines. 
-5. `embed-resources: true` is an option that is used only for HTML output. By default, web pages only include the text of the page itself, with items such as images (including maps and charts) stored in separate files. That makes it hard to move web pages around, so `embed-resources: true` tells Quarto to include all supporting resources in the HTML file itself. This makes it easier to share the report with others, because they only need the single HTML file to view the report.
-6. The `execute:` options control how Quarto treats the code in the code chunks that follow. There are lots of options that we can specify here, but the only one we use in this case is `echo: false`. That tells Quarto that the R code in each code chunk should _not_ be printed ('echoed', in coding jargon) in the final report. The code is still run, but it is hidden from the reader. This is important for this exercise, because the report is intended for a non-technical audience and they would be likely to find the R code confusing.
+4. The `format:` header option specifies the file format that the report will be rendered into. This can either be a single value, such as `format: html` to produce a web page or `format: docx` to produce a Word document, or we can specify the format with additional options (as in the code here). In that case, `html` appears on the line _after_ `format:`, `html` is indented by two spaces and is followed by a colon -- that tells Quarto to look for additional options on the subsequent lines. See [Rendering Quarto](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#rendering-quarto).
+5. `embed-resources: true` is an option that is used only for HTML output. By default, web pages only include the text of the page itself, with items such as images (including maps and charts) stored in separate files. That makes it hard to move web pages around, so `embed-resources: true` tells Quarto to include all supporting resources in the HTML file itself. This makes it easier to share the report with others, because they only need the single HTML file to view the report. See [Making self-contained HTML documents](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-making-self-contained-html-documents).
+6. The `execute:` options control how Quarto treats the code in the code chunks that follow. There are lots of options that we can specify here, but the only one we use in this case is `echo: false`. That tells Quarto that the R code in each code chunk should _not_ be printed ('echoed', in coding jargon) in the final report. The code is still run, but it is hidden from the reader. This is important for this exercise, because the report is intended for a non-technical audience and they would be likely to find the R code confusing. See [R code in Quarto](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-r-code-in-quarto).
 
 
 ## Step 2: Load packages
 
 
 ````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
 ```{r} #<7>
 #| label: setup #<8>
 #| output: false #<9>
@@ -55,15 +56,16 @@ pacman::p_load(here, httr2, leaflet, sf, scales, tidyverse) #<10>
 ``` #<11>
 ````
 7. To run R code in a Quarto document we need to tell Quarto that the code we have included is R code. We do that by surrounding the code with a code _fence_: for R code, the code fence is a line starting with ```` ```{r} ````. Note that this code _must_ appear at the start of the line -- if there are any spaces or other characters before the code fence, Quarto will not recognise it.
-8. Code fences contain a code _chunk_. At the start of a code chunk, we can specify different options to control how the chunk is run, where any output appears, etc. We specify these options in lines beginning `#| ` (note the space after the `|` character). It's almost always useful to specify a label for each chunk using `#| label: `, since when we render the complete document that chunk label will be used in any error messages (making errors much easier to find in long documents). 
-9. One thing we can specify at the start of a code chunk is how any output produced by the code should be displayed. It is important to do this to make sure that no raw R messages, warnings, etc. appear in our finished report, since a non-technical audience would probably be confused by that. For this chunk we don't want any output to appear, so we specify `output: false` so that no output from this chunk is printed. 
-10. Inside the chunk we load all the packages we need for this script: **[here](https://here.r-lib.org/)** allows us to specify where to find files in the workspace; **[httr2](https://httr2.r-lib.org)** downloads data from the internet; **[leaflet](https://rstudio.github.io/leaflet/)** creates interactive maps; **[sf](https://r-spatial.github.io/sf/)** handles spatial objects; **[scales](https://scales.r-lib.org/)** formats numbers for including in text; **[tidyverse](https://tidyverse.tidyverse.org)** provides tools for reading, wrangling and plotting data.
+8. Code fences contain a code _chunk_. At the start of a code chunk, we can specify different options to control how the chunk is run, where any output appears, etc. We specify these options in lines beginning `#| ` (note the space after the `|` character). It's almost always useful to specify a label for each chunk using `#| label: `, since when we render the complete document that chunk label will be used in any error messages (making errors much easier to find in long documents).
+9. One thing we can specify at the start of a code chunk is how any output produced by the code should be displayed. It is important to do this to make sure that no raw R messages, warnings, etc. appear in our finished report, since a non-technical audience would probably be confused by that. For this chunk we don't want any output to appear, so we specify `output: false` so that no output from this chunk is printed.
+10. Inside the chunk we load all the packages we need for this script: **[here](https://here.r-lib.org/)** allows us to specify where to find files in the workspace; **[httr2](https://httr2.r-lib.org)** downloads data from the internet; **[leaflet](https://rstudio.github.io/leaflet/)** creates interactive maps; **[sf](https://r-spatial.github.io/sf/)** handles spatial objects; **[scales](https://scales.r-lib.org/)** formats numbers for including in text; **[tidyverse](https://tidyverse.tidyverse.org)** provides tools for reading, wrangling and plotting data. See [Loading packages](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-loading-packages).
 11. We close each code chunk with the closing fence ```` ``` ````, which must also be at the very start of a line.
 
 
 ## Step 3: Download the original data
 
 ````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
 ```{r}
 #| label: download-data
 #| output: false
@@ -86,6 +88,7 @@ request("https://mpjashby.github.io/crimemappingdata/japan_prefectures.gpkg") |>
 ## Step 4: Load and prepare the data
 
 ````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
 ```{r}
 #| label: load-data
 #| output: false
@@ -105,11 +108,11 @@ prefectures <- here("data", "raw", "japan_prefectures.gpkg") |>
   st_transform("EPSG:4326") #<18>
 ```
 ````
-14. `here()` specifies the location of the downloaded file. `<-` stores the result of the whole pipeline as `violence`. See [Keeping your files organised](https://books.lesscrime.info/learncrimemapping/2026/01_getting_started/index.html#sec-create-project); [Naming objects](https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#sec-naming-objects); [Stringing functions together](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-pipe-operator).
-15. `read_rds()` from [readr](https://readr.tidyverse.org) reads the data (`.rds` means the file is in R-data format).
-16. `janitor::clean_names()` from [janitor](https://sfirke.github.io/janitor/) converts column names to `snake_case`. Using `::` allows us to use this function without loading the whole package. See [Cleaning column names](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-cleaning-column-names); [Loading packages](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-loading-packages).
-17. If we were to look at the data we would see that most of the values in the `measure` column start with the fixed text "number of ". To make the data easier to wrangle later, we will remove the text at this point.
-18. `st_transform()` transforms spatial data to use a coordinate reference system that is appropriate for the purpose we want to use it for. In the case of interactive web maps this needs to be "EPSG:4326".
+14. `here()` specifies the location of the downloaded file. `<-` stores the result of the whole pipeline as `violence`. See [Naming objects](https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#sec-naming-objects).
+15. `read_rds()` from [readr](https://readr.tidyverse.org) reads the data (`.rds` means the file is in R-data format). See [Loading data](https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#sec-read-data).
+16. `janitor::clean_names()` from [janitor](https://sfirke.github.io/janitor/) converts column names to `snake_case`. Using `::` allows us to use this function without loading the whole package. See [Cleaning column names](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-cleaning-column-names).
+17. If we were to look at the data we would see that most of the values in the `measure` column start with the fixed text "number of ". To make the data easier to wrangle later, we will remove the text at this point. See [Tidying the content of cells](https://books.lesscrime.info/learncrimemapping/2026/10_messy_data/index.html#sec-tidying-cell-content).
+18. `st_transform()` transforms spatial data to use a coordinate reference system that is appropriate for the purpose we want to use it for. In the case of interactive web maps this needs to be "EPSG:4326". See [Transforming the coordinate reference system](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-your-first-crime-map-transforming-the-coordinate-reference-system).
 
 
 ## Step 5: Wrangle the data
@@ -118,6 +121,7 @@ The data provided for this exercise did not have a tidy data structure, so they 
 
 
 ````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
 ```{r}
 #| label: calculate-rates
 #| output: false #<19>
@@ -167,15 +171,15 @@ violence_rates <- prefectures |> #<22>
 ```
 ````
 19. All the output from this chunk is stored in objects for later use, so we set `output: false` to make sure no stray output appears in the final report.
-20. In the original data, some rows represent crime counts and some represent population counts. Subsequent wrangling steps are easier if the two types of data are stored in separate objects, so here we create an object containing only the rows of population data.
+20. In the original data, some rows represent crime counts and some represent population counts. Subsequent wrangling steps are easier if the two types of data are stored in separate objects, so here we create an object containing only the rows of population data. See [Filtering rows](https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#sec-filter-data); [Selecting columns](https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#selecting-columns); [Transforming values](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-mutate).
 21. We now create a dataset that contains only the rows that contain crime counts. Note that we also rename some of the columns so that when we combine the data in the next step, we know which columns hold population counts and which columns hold crime counts.
 22. Start a new pipeline based on the prefecture boundaries stored in the `prefectures` object. Starting with an object we _know_ contains one row for each prefecture means that we will be able to identify if any of the other objects are missing values for some prefectures.
 23. The `prefectures` dataset has many columns, so we keep only the column (`adm1_en`) containing the English language prefecture names, and rename that column to have a name that is easier to remember. At this point the result holds two columns: `prefecture` (the prefecture name) and `geom` (the boundary of the prefecture in SF format).
-24. Add the violence counts from the `violence_counts` object. At this point the result holds four columns: `prefecture` and `geom` from the original `prefectures` object, and `crime_type` and `crimes` from the `violence_counts` object.
+24. Add the violence counts from the `violence_counts` object. At this point the result holds four columns: `prefecture` and `geom` from the original `prefectures` object, and `crime_type` and `crimes` from the `violence_counts` object. See [Combining datasets](https://books.lesscrime.info/learncrimemapping/2026/09_mapping_areas/index.html#sec-mapping-areas-combining-datasets).
 25. Add the population counts from the `prefecture_pop` object. At this point the result holds five columns: `prefecture`, `geom`, `crime_type`, `crimes` and `pop`, which is all the columns we need to calculate crime rates.
-26. Use `mutate()` to calculate a rate of crimes per 100,000 people.
-27. Use `min_rank()` to assign ranks for each prefecture for each type of crime. `desc()` means that the ranks will be assigned in _descending_ order, i.e. the prefecture with the highest rate will be assigned the rank 1 and the prefecture with the lowest rate will be assigned the rank 47. `.by = crime_type` means that the ranks will be calculated separately for each value of the `crime_type` column in the data.
-28. Use `str_glue()` to create a new column in the data that contains a text value that we can use in the report _text_ to describe the crime rate in a particular prefecture. 
+26. Use `mutate()` to calculate a rate of crimes per 100,000 people. See [Calculating crime rates](https://books.lesscrime.info/learncrimemapping/2026/09_mapping_areas/index.html#sec-calculating-rates).
+27. Use `min_rank()` to assign ranks for each prefecture for each type of crime. `desc()` means that the ranks will be assigned in _descending_ order, i.e. the prefecture with the highest rate will be assigned the rank 1 and the prefecture with the lowest rate will be assigned the rank 47. `.by = crime_type` means that the ranks will be calculated separately for each value of the `crime_type` column in the data. See [Arranging rows](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#arranging-rows).
+28. Use `str_glue()` to create a new column in the data that contains a text value that we can use in the report _text_ to describe the crime rate in a particular prefecture. See [Using captions to add author and other information](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-captions); [Formatting numbers using the scales package](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-context-formatting-numbers-using-the-scales-package).
 29. Use `str_glue()` to create another new column containing a label that can be used on the _maps_ in the report. This label is longer than the label to be used in the text because it specifies the rank along with the rate.
 
 
@@ -185,6 +189,7 @@ It will be useful to use some summary statistics in the report text, and the cod
 
 
 ````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
 ```{r}
 #| label: summary-statistics
 #| output: false
@@ -211,8 +216,8 @@ lowest <- violence_rates |>
   slice_min(order_by = rate, n = 1, by = crime_type)
 ```
 ````
-30. Before using `summarise()` on an SF object it is usually better to convert the data to a tibble by calling `st_drop_geometry()`, since this means `summarise()` runs much faster.
-31. Calculate the national rate for each type of crime by taking the total of all the values in the `crimes` column (`sum(crimes)`) and dividing it by the total of all the rows in the `pop` column (`sum(pop)`). `.by = crime_type` specifies that this should be done separately for rows containing each unique value in the `crime_type` column, so we get a national rate for each crime type.
+30. Before using `summarise()` on an SF object it is usually better to convert the data to a tibble by calling `st_drop_geometry()`, since this means `summarise()` runs much faster. See [Spatial data in R](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-spatial-data).
+31. Calculate the national rate for each type of crime by taking the total of all the values in the `crimes` column (`sum(crimes)`) and dividing it by the total of all the rows in the `pop` column (`sum(pop)`). `.by = crime_type` specifies that this should be done separately for rows containing each unique value in the `crime_type` column, so we get a national rate for each crime type. See [Summarising rows](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-summarise).
 32. Use `slice_max()` to keep rows based on which 5 rows (`n = 5`) have the highest values in the `rate` column (`order_by = rate`).
 33. Use `pull()` to extract only the `label` column from the result to produce a _vector_ of values that we can use in the report text.
 
@@ -222,6 +227,7 @@ lowest <- violence_rates |>
 This is the first part of the Quarto file that is not part of a code chunk. Since we have set `output: false` for all the code chunks above this point, that also means this will be the first content that appears in the report itself.
 
 ````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
 The Statistics Bureau of Japan supplies crime counts for Japan's `r nrow(prefectures)` prefectures. This report describes regional variation in recorded violent crime in 2012. It covers overall violent crime and separately homicides, robberies and rapes.
 ````
 
@@ -237,6 +243,7 @@ In the code file (downloadable above) there is a code to produce a section of th
 The section for each crime type starts with an introductory paragraph of text. This includes both text and inline R code.
 
 ````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
 ## Overall violent crime
 
 The national rate of overall violent crime was `r number(pull(filter(national_rates, crime_type == "violent crimes"), "rate"), accuracy = 0.1)` recorded violent crimes per 100,000 residents. The five prefectures with the highest rates were `r high_five`, while the lowest was in `r pull(filter(lowest, crime_type == "violent crimes"), "label")`. @fig-overall-violence shows the distribution across all prefectures. Select a prefecture to read its rate, or move the pointer over it to show its label.
@@ -252,6 +259,7 @@ We now need another code chunk, this time to add the first interactive map to th
 
 
 ````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
 ```{r}
 #| label: fig-overall-violence #<34>
 #| fig-cap: "Overall recorded violent crime per 100,000 residents in Japanese prefectures, 2012" #<35>
@@ -296,14 +304,14 @@ leaflet(overall_rates) |> #<39>
   )
 ```
 ````
-34. This chunk produces a figure, which means we need to do a couple of things differently to the previous chunks. First, the chunk label must start with `fig-` so that Quarto understands it will produce a figure that we can refer to elsewhere in the report using (in this case) `@fig-overall-violence`. You can see we have already done that in the text above the figure. Quarto will automatically convert the cross-reference `@fig-overall-violence` into (in this case) the text 'Figure 1'. Secondly, note that for this code chunk we have _not_ set `output: false` because we want the output from the chunk (the map) to appear in the report.
-35. We can use the `#| fig-cap: ` chunk option to provide a caption that will (by default) appear just underneath the figure. 
+34. This chunk produces a figure, which means we need to do a couple of things differently to the previous chunks. First, the chunk label must start with `fig-` so that Quarto understands it will produce a figure that we can refer to elsewhere in the report using (in this case) `@fig-overall-violence`. You can see we have already done that in the text above the figure. Quarto will automatically convert the cross-reference `@fig-overall-violence` into (in this case) the text 'Figure 1'. Secondly, note that for this code chunk we have _not_ set `output: false` because we want the output from the chunk (the map) to appear in the report. See [Maps, charts and tables in Quarto documents](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-maps-charts-and-tables-in-quarto-documents).
+35. We can use the `#| fig-cap: ` chunk option to provide a caption that will (by default) appear just underneath the figure.
 36. The `#| out-width: "100%"` chunk option specifies that we want the map to occupy the full width of the text column in the report. It is usually a good idea to make maps as big as reasonably possible so that readers can see a reasonable level of detail.
 37. In creating the interactive map we will need to repeatedly use a version of the data that contains only the row relating to overall violence rates. Rather than filtering the data multiple times, we create a version of the data containing only the relevant rows here.
-38. `colorNumeric()` creates a function that converts crime rates into colours. `palette = "Reds"` gives a sequential scale, with darker colours representing higher rates. `domain = pull(overall_rates, "rate")` specifies that the colour values should be based on the range of values in the `rate` column in the `overall_rates` object.
+38. `colorNumeric()` creates a function that converts crime rates into colours. `palette = "Reds"` gives a sequential scale, with darker colours representing higher rates. `domain = pull(overall_rates, "rate")` specifies that the colour values should be based on the range of values in the `rate` column in the `overall_rates` object. See [Interactive choropleth maps](https://books.lesscrime.info/learncrimemapping/2026/09_mapping_areas/index.html#sec-mapping-areas-interactive-choropleth-maps).
 39. `leaflet()` creates a new, blank, interactive map using the prepared spatial data.
-40. `addProviderTiles()` adds a base map to the blank map, using map tiles from OpenStreetMap. `providerTileOptions(opacity = 0.4)` makes the base map semi-transparent, making it less visually prominent so that the crime-data layer is the most prominent layer on the map.
-41. `addPolygons()` adds the crime data to the map (with each prefecture being represented by a polygon). `fillColor` uses the `overall_colours()` palette function we created earlier; `~` tells leaflet to look up columns in the map's data. `fillOpacity = 0.75` lets the base map show through, and `weight = 1` keeps outlines relatively thin.
+40. `addProviderTiles()` adds a base map to the blank map, using map tiles from OpenStreetMap. `providerTileOptions(opacity = 0.4)` makes the base map semi-transparent, making it less visually prominent so that the crime-data layer is the most prominent layer on the map. See [Base maps](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-base-maps); [Visual hierarchy](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-visual-hierarchy).
+41. `addPolygons()` adds the crime data to the map (with each prefecture being represented by a polygon). `fillColor` uses the `overall_colours()` palette function we created earlier; `~` tells leaflet to look up columns in the map's data. `fillOpacity = 0.75` lets the base map show through, and `weight = 1` keeps outlines relatively thin. See [Controlling aesthetics](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-aesthetics).
 42. `label` specifies the text (from the `map_label` column in the data) to display when a user hovers their mouse over a prefecture, while **`popup`** makes the same information available when a prefecture is clicked or tapped.
-43. `addLegend()` uses the same palette and rate column. Wrapping the legend title in `htmltools::HTML()` allows us to use `<br>` to create a line break in its title.
+43. `addLegend()` uses the same palette and rate column. Wrapping the legend title in `htmltools::HTML()` allows us to use `<br>` to create a line break in its title. See [Changing the legend title](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-context-changing-the-legend-title).
 44. **`addControl()`** adds the source acknowledgement as text on the map. Its first argument is the content to display, `<br>` separates its two lines, and `position` places it in the top-right corner away from the legend.

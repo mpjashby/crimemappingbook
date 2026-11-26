@@ -1,0 +1,305 @@
+---
+listing: false
+format:
+  html:
+    code-overflow: wrap
+title: "Motorcycle thefts in Prague: specimen answer"
+---
+
+[Return to the exercise](index.qmd).
+
+{{< include ../_specimen_header_r.qmd >}}
+
+## The finished report
+
+[Read the finished specimen report (PDF)](prague_vehicle_thefts.pdf).
+
+[Download the complete Quarto specimen](prague_vehicle_thefts.qmd){download="prague_vehicle_thefts.qmd"}.
+
+Save the Quarto file as `prague_vehicle_thefts.qmd` in your `crime_mapping` workspace. Make sure that the workspace contains a `data/raw` folder before rendering it. The file contains all the code and report text; the code blocks below show its contents, with numbered explanations added.
+
+
+## Step 1: The YAML header
+
+The first part of a Quarto document is the header, written in a format called YAML. This specifies a variety of document settings.
+
+```{.yaml code-line-numbers="false"}
+---
+title: "Motorcycle thefts in Prague" #<1>
+author: "Joe Bloggs" #<2>
+date: today #<3>
+format: 
+  pdf: #<4>
+    cap-location: top #<5>
+execute:
+  echo: false #<6>
+---
+```
+1. Specify a document title. A good title makes it easier for readers to understand what the report is about as soon as they open the document. See [Quarto](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#quarto).
+2. Specify the document author to help readers understand who produced a document and who they should contact with any questions they have. If you were completing this exercise for an assessment that was going to be marked anonymously, you should follow the assessment instructions to keep your submission anonymous.
+3. Specify the date on which the report was produced, so that readers can make sure they are reading the most-recent version. The special value `today` tells Quarto to automatically insert today's date.
+4. The `format:` header option specifies the file format that the report will be rendered into. This can either be a single value, such as `format: html` to produce a web page or `format: docx` to produce a Word document, or we can specify the format with additional options (as in the code here). In that case, `pdf` appears on the line _after_ `format:`, `pdf` is indented by two spaces and is followed by a colon -- that tells Quarto to look for additional options on the subsequent lines. See [Rendering Quarto](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#rendering-quarto).
+5. `cap-location: top` places figure captions above their figures. We will give the map a caption that states its main finding. See [Maps, charts and tables in Quarto documents](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-maps-charts-and-tables-in-quarto-documents).
+6. The `execute:` options control how Quarto treats the code in the code chunks that follow. There are lots of options that we can specify here, but the only one we use in this case is `echo: false`. That tells Quarto that the R code in each code chunk should _not_ be printed ('echoed', in coding jargon) in the final report. The code is still run, but it is hidden from the reader. This is important for this exercise, because the report is intended for a non-technical audience and they would be likely to find the R code confusing. See [R code in Quarto](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-r-code-in-quarto).
+
+
+## Step 2: Load packages
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r} #<7>
+#| label: setup #<8>
+#| output: false #<9>
+
+pacman::p_load(here, httr2, sf, sfhotspot, tidyverse) #<10>
+```
+````
+7. To run R code in a Quarto document we need to tell Quarto that the code we have included is R code. We do that by surrounding the code with a code _fence_: for R code, the code fence is a line starting with ```` ```{r} ````. Note that this code _must_ appear at the start of the line -- if there are any spaces or other characters before the code fence, Quarto will not recognise it. We close each code chunk with the closing fence ```` ``` ````, which must also be at the very start of a line.
+8. Code fences contain a code _chunk_. At the start of a code chunk, we can specify different options to control how the chunk is run, where any output appears, etc. We specify these options in lines beginning `#| ` (note the space after the `|` character). It's almost always useful to specify a label for each chunk using `#| label: `, since when we render the complete document that chunk label will be used in any error messages (making errors much easier to find in long documents).
+9. One thing we can specify at the start of a code chunk is how any output produced by the code should be displayed. It is important to do this to make sure that no raw R messages, warnings, etc. appear in our finished report, since a non-technical audience would probably be confused by that. For this chunk we don't want any output to appear, so we specify `output: false` so that no ordinary text output from this chunk is printed. Messages and warnings have separate options; read and investigate any warnings that appear when rendering.
+10. Inside the chunk we load all the packages we need for this script: **[here](https://here.r-lib.org/)** allows us to specify where to find files in the workspace; **[httr2](https://httr2.r-lib.org)** downloads data from the internet; **[sf](https://r-spatial.github.io/sf/)** handles spatial objects; **[sfhotspot](https://pkgs.lesscrime.info/sfhotspot/)** calculates and maps hotspots; **[tidyverse](https://tidyverse.tidyverse.org)** provides tools for reading, wrangling and plotting data. See [Loading packages](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-loading-packages).
+
+
+## Step 3: Download the original data
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: download-data
+#| output: false
+
+# Load crime data
+request(
+  #<11>
+  "https://mpjashby.github.io/crimemappingdata/czechia_mcycle_thefts.gpkg"
+) |>
+  req_perform(path = here("data", "raw", "czechia_mcycle_thefts.gpkg")) #<12>
+
+# Load Prague boundary
+request("https://mpjashby.github.io/crimemappingdata/praha_boundary.zip") |> #<13>
+  req_perform(path = here("data", "raw", "praha_boundary.zip"))
+```
+````
+11. `request()` specifies the URL of the file to download. The pipe operator (`|>`) passes that request to the next function. See [Downloading and loading data](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-load-data); [Stringing functions together](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-pipe-operator).
+12. `req_perform()` performs the download that was set up by `request()`. `here()` specifies where the original file should be saved, relative to the `crime_mapping` workspace. Keeping the original data in `data/raw` means we can return to it if we make a mistake while wrangling the data. See [Keeping your files organised](https://books.lesscrime.info/learncrimemapping/2026/01_getting_started/index.html#sec-create-project).
+13. Download the city boundary in the same way. This file is a ZIP archive which (as we'll see below) contains the files that make up a shapefile, so we will need to unzip it before reading the boundary. See [Shapefiles](https://books.lesscrime.info/learncrimemapping/2026/12_place_data/index.html#sec-place-shapefiles).
+
+
+## Step 4: Load and prepare the data
+
+The crime data contain incidents from across Czechia between 2020 and 2022. We first keep the year required for the report, then prepare both spatial datasets to use the same coordinate reference system.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: load-data
+#| output: false
+
+# Load thefts ----
+thefts <- here("data", "raw", "czechia_mcycle_thefts.gpkg") |> #<14>
+  read_sf() |>
+  # Keep only 2022 crimes
+  # Note: we use `as_date()` to convert the `date` column from a date-time
+  # object to a date object, since otherwise the use of `ymd("2022-12-31")`
+  # would mean the filter would exclude crimes that occurred at any time after
+  # midnight on 31 December 2022
+  filter(between(as_date(date), ymd("2022-01-01"), ymd("2022-12-31"))) |> #<15>
+  # Transform the data to an appropriate CRS for Prague, chosen by using
+  # `crsuggest::suggest_crs()` on the result of this pipeline up to this point
+  st_transform("EPSG:8044") #<16>
+````
+14. `here()` specifies the location of the downloaded file. `<-` stores the result of the whole pipeline as `thefts`. `read_sf()` from [sf](https://r-spatial.github.io/sf/) reads the data (`.gpkg` means the file is in geopackage format). See [Naming objects](https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#sec-naming-objects); [Reading spatial data](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-reading-spatial-data).
+15. We now create a dataset that contains only the rows that contain crimes from 2022. `between()` includes both its lower and upper limits, while `ymd()` converts each year-month-day text value into a date. The source column contains dates *and times*, so `as_date(date)` first removes the time component. Otherwise, an upper limit of midnight at the start of 31 December would exclude incidents later that day. Since the use of `as_date()` might otherwise seem unexpected, we include a comment on the line above to explain this. See [Filtering rows](https://books.lesscrime.info/learncrimemapping/2026/03_data_wrangling/index.html#sec-filter-data); [Transforming values](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-mutate).
+16. `st_transform()` transforms spatial data to use a coordinate reference system that is appropriate for the purpose we want to use it for. In the case of this analysis this needs to be a projected coordinate reference system suitable for Prague, with coordinates measured in metres. We use "EPSG:8044" so that we can specify grid sizes and distances in metres. The comment above this line notes the CRS was chosen using `crsuggest::suggest_crs()`. Note that since we don't need to run `crsuggest::suggest_crs()` every time we render the document (only once, to find the correct CRS), this code was run in the console instead of in this script. See [Transforming the coordinate reference system](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-your-first-crime-map-transforming-the-coordinate-reference-system); [Choosing a projected coordinate reference system](https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-choosing-projected-crs).
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+# Load Prague boundary ----
+
+# Create a temporary directory to unzip the boundary data into
+boundary_dir <- str_glue("{tempdir()}/praha_boundary") #<17>
+
+# Unzip the boundary data to the temporary directory. We can use 
+# `dir(boundary_dir)` after unzipping to find out the name of the shapefile we 
+# want to load. In this case, it is `praha_boundary.shp`.
+unzip( #<18>
+  zipfile = here("data", "raw", "praha_boundary.zip"),
+  exdir = boundary_dir
+)
+
+# Load the boundary shapefile by combining the boundary directory we created
+# earlier with the file name we discovered in the previous step
+boundary <- str_glue("{boundary_dir}/praha_boundary.shp") |> #<19>
+  read_sf() |>
+  # Transform the data to use the same CRS as the thefts data
+  st_transform("EPSG:8044") #<20>
+```
+````
+17. Use `str_glue()` to create a text value that we can use as the path for the extracted boundary files. `tempdir()` gives the location of R's temporary directory, and `str_glue()` inserts that location in place of `{tempdir()}`. The downloaded ZIP file remains unchanged in `data/raw`.
+18. `unzip()` extracts the archive into the directory we specified with `boundary_dir`. A shapefile consists of several files that must stay together, so we extract the whole archive. The commented code shows how we can inspect the extracted files to find the name of the file we need to load.
+19. Use `str_glue()` to create a text value that we can use as the path to `praha_boundary.shp`. `read_sf()` from [sf](https://r-spatial.github.io/sf/) reads the data (`.shp` means the file is in shapefile format). R uses the accompanying shapefile files automatically.
+20. `st_transform()` transforms spatial data to use a coordinate reference system that is appropriate for the purpose we want to use it for. In this case we use "EPSG:8044" to match the theft locations, so that the spatial operations in the next chunk use matching coordinates.
+
+
+## Step 5: Find the hotspots
+
+This chunk calculates both density and the Gi* statistic. They do different jobs: Gi* and its p-value determine which cells are shown at all, while density controls the colour of each cell on the map.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: find-hotspots
+#| output: false
+
+thefts_gistar <- thefts |> #<21>
+  # Clip thefts data to the Prague city boundary, since the original data
+  # contains data for the whole country
+  hotspot_clip(boundary) |> #<22>
+  # Estimate density and Gi* value for each grid cell
+  hotspot_gistar(
+    grid = hotspot_grid(boundary, cell_size = 350), #<23>
+    bandwidth_adjust = 0.5 #<24>
+  ) |>
+  # Keep only the statistically significant (`pvalue < 0.05`) hotspots
+  # (`gistar > 0`)
+  filter(pvalue < 0.05, gistar > 0) |> #<25>
+  # Remove any parts of the Gi* layer that are outside the city boundary
+  hotspot_clip(boundary) #<26>
+```
+````
+21. Start a new pipeline based on the theft locations stored in the `thefts` object. `<-` stores the result of the whole pipeline as `thefts_gistar`.
+22. Keep only thefts within Prague *before* calculating Gi*. Gi* is a relative measure, so calculating it for the whole country and then displaying only Prague would answer a different question. We want to identify concentrations relative to the city. See [Finding hotspots using Gi*](https://books.lesscrime.info/learncrimemapping/2026/13_mapping_hotspots/index.html#sec-gi-hotspots); [Clipping map layers](https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-clipping-map-layers).
+23. `hotspot_gistar()` counts thefts in grid cells, calculates Gi* and its p-value, and estimates density. `hotspot_grid()` creates a grid based on the city boundary. Since the data use metre coordinates, `cell_size = 350` gives square cells with sides 350 metres long. See [Specifying a grid for kernel density estimation](https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#specifying-a-grid-for-kernel-density-estimation); [Fine-tuning cell size and bandwidth](https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-mapping-crime-patterns-fine-tuning-cell-size-and-bandwidth).
+24. `bandwidth_adjust = 0.5` uses half the automatically selected KDE bandwidth, giving a more detailed density surface than the default. It changes the smoothing of the density estimates, rather than the Gi* calculation. Cell size and bandwidth are analytical choices: try different values of both and choose a balance between showing useful local detail and producing a surface that is too fragmented or too smooth. These values are one reasonable choice for this specimen.
+25. Keep cells meeting *both* the conditions `pvalue < 0.05` and `gistar > 0`. `pvalue < 0.05` selects grid cells that have higher concentrations of thefts than we would expect by chance, and `gistar > 0` selects hotspots rather than coldspots.
+26. Clip the resulting cells to the city boundary so that the density layer ends at that boundary.
+
+
+## Step 6: Write the report text
+
+This is the first part of the Quarto file that is not part of a code chunk. Since we have set `output: false` for all the code chunks above this point, that also means this will be the first content that appears in the report itself.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+@fig-map-hotspots shows the hotspots of two-wheeled vehicle thefts in Prague in 2022. The highest density of thefts appears to be along both sides of the Vltava river, in the New Town and Smíchov districts, particularly between the Legií (Legion) Bridge and Výtoň ferry stop. There are also concentrations of theft in other areas of the New Town and further east in the Vršovice neighbourhood.
+````
+`@fig-map-hotspots` refers to the figure chunk labelled `fig-map-hotspots` below. Quarto replaces it with the correct figure number when rendering. Cross-references mean we do not need to update figure numbers manually if the report changes.
+
+The paragraph identifies neighbourhoods and landmarks, rather than simply saying that thefts are concentrated in the centre. Use the map and geographic reference information to check these descriptions.
+
+
+## Step 7: Draw and format the map
+
+The final chunk constructs an outside-city mask and then draws the map. The mask is an additional design choice: it fades the surrounding area to give Prague greater visual prominence.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: fig-map-hotspots #<27>
+#| out-width: 100% #<28>
+#| fig-cap: "Two-wheeled vehicle thefts were most concentrated along the Vltava river in central Prague in 2022" #<29>
+
+# Create a layer we can use to 'mask' the base map outside the city, to give
+# more visual prominence to the city itself. We do this by creating a polygon
+# that covers a large area around the city, then subtracting the city boundary
+# from it.
+prague_mask <- boundary |>
+  # Keep only the polygon (geometry) that makes up the city boundary, since if
+  # we use the original object (which also contains other columns) we would get
+  # a warning about how those attributes should be treated when changing the
+  # geometry
+  st_geometry() |> #<30>
+  # Expand the city boundary by 100 km in all directions, to create a polygon
+  # that covers a large area around the city
+  st_buffer(100000) |> #<31>
+  # Subtract the city boundary from the expanded polygon, to create a 'donut'
+  # shape that covers the area outside the city
+  st_difference(st_geometry(boundary)) #<32>
+````
+27. This chunk produces a figure, which means we need to do a couple of things differently to the previous chunks. First, the chunk label must start with `fig-` so that Quarto understands it will produce a figure that we can refer to elsewhere in the report using (in this case) `@fig-map-hotspots`. You can see we have already done that in the text above the figure. Quarto will automatically convert the cross-reference `@fig-map-hotspots` into (in this case) the text 'Figure 1'. Secondly, note that for this code chunk we have _not_ set `output: false` because we want the output from the chunk (the map) to appear in the report.
+28. The `#| out-width: 100%` chunk option specifies that we want the map to occupy the full width of the text column in the report. It is usually a good idea to make maps as big as reasonably possible so that readers can see a reasonable level of detail.
+29. We can use the `#| fig-cap: ` chunk option to provide a caption that will appear above the figure because we have set `cap-location: top` in the YAML header. The caption states the main finding, identifies the crime type and gives the year. This supplies the map's heading without adding a separate title inside the plot. Note that the caption is written as a single line of text, even though it is longer than 80 characters. Quarto will automatically wrap the text to fit the page width.
+30. `st_geometry()` extracts just the boundary's shape. The mask does not need its attribute columns, and removing them avoids a warning about how those attributes should be treated when changing the geometry. See [Spatial data in R](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-spatial-data).
+31. `st_buffer(100000)` expands the boundary by 100,000 metres (100 km). This creates a shape large enough to cover the area surrounding the city in our map.
+32. `st_difference()` subtracts the original city shape from the expanded shape, leaving a hole where Prague is. Using `st_geometry(boundary)` supplies only the shape to subtract.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+hotspot_map(
+  thefts_gistar, #<33>
+  sign = "hot", #<34>
+  basemap_type = "cartolight", #<35>
+  # Set the zoom level of the base map manually, since we want a bit more
+  # detail than the default zoom level gives us. Manually setting the base map
+  # zoom level requires some trial and error.
+  basemap_zoom = 12, #<36>
+  caption = str_glue(
+    "Data: Police of the Czech Republic, State Administration of Land ", #<37>
+    "Surveying and Cadastre"
+  )
+) +
+  # Add the mask and make it semi-transparent
+  geom_sf(data = prague_mask, alpha = 0.6, colour = NA, fill = "white") + #<38>
+  # Add city boundary, specifying the colour using `aes()` so that this layer
+  # appears on the map legend.
+  geom_sf(
+    aes(colour = "City of Prague"), #<39>
+    data = boundary,
+    fill = NA, #<40>
+    # Use a line (rather than the default square) to represent this layer in the
+    # legend
+    key_glyph = "path" #<41>
+  ) +
+  # Control appearance of city boundary colour, since we have used `aes()` in
+  # the call to `geom_sf()`, which means we have to control the appearance via
+  # `scale_*()`
+  scale_colour_manual(values = c("City of Prague" = "grey50")) + #<42>
+  # Remove the legend title for the city boundary colour, since it would just
+  # duplicate the label we've already created using `aes()`
+  labs(colour = NULL) + #<43>
+  # Resize the colour bar in the legend, since the default size is too large
+  guides(
+    fill = guide_colourbar(
+      theme = theme(
+        legend.key.height = unit(0.2, "cm"), #<44>
+        legend.key.width = unit(2, "cm")
+      )
+    )
+  ) +
+  theme(
+    # Move the legend to the bottom of the map so there is more horizontal
+    # space for the map itself
+    legend.position = "bottom", #<45>
+    # Make caption and legend text smaller, since in a PDF document the text
+    # can otherwise appear too large
+    legend.text = element_text(size = 7), #<46>
+    legend.title = element_text(size = 7),
+    plot.caption = element_text(size = 6)
+  )
+```
+````
+33. `hotspot_map()` creates a map using the prepared spatial data. It returns a ggplot2 plot, to which we can add layers, scales and formatting with `+`. See [Mapping crime density](https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-kde); [Adding more layers](https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-other-layers).
+34. `sign = "hot"` requests the hotspot view. This uses a sequential density scale with darker blue for higher density. The data have already been filtered to significant hotspots; this argument also makes the intended map style explicit. See [Using colour to show density](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-colour).
+35. `basemap_type = "cartolight"` adds a base map to the plot, using map tiles from CARTO. The pale base map is less visually prominent so that the crime-data layer is the most prominent layer on the map. The density layer is semi-transparent by default when using `hotspot_map()` with a base map, so the geography remains visible beneath it. See [Base maps](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-base-maps).
+36. `basemap_zoom = 12` chooses the base-map detail level. Higher zoom levels show more detail but require more tiles, and their labels can become very small when the map is reduced to fit a PDF. Compare the rendered result when choosing a zoom level.
+37. **`caption`** adds the source acknowledgement as text on the map. `str_glue()` joins the two text strings into a single caption without a line break. `hotspot_map()` also retains the density explanation and adds the base-map attribution. This caption serves a different purpose from the Quarto figure caption above the map. See [Using captions to add author and other information](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-captions).
+38. Add the mask above the base map. `fill = "white"` and `alpha = 0.6` make the mask semi-transparent, making the base map outside Prague less visually prominent so that the crime-data layer is the most prominent layer on the map. `colour = NA` removes the mask's outline. The hole in the mask leaves the city itself visible. See [Controlling aesthetics](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-aesthetics); [Visual hierarchy](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-visual-hierarchy).
+39. Add the city boundary. Putting the text `"City of Prague"` inside `aes(colour = ...)` creates a legend entry for this layer, rather than treating the text as the name of a colour.
+40. `fill = NA` lets the base map and density layer show through by drawing only the boundary outline.
+41. `key_glyph = "path"` represents the boundary with a line in the legend, rather than the default square used for polygon layers.
+42. `scale_colour_manual()` gives that boundary entry a grey colour. The density layer uses the separate *fill* scale, so its colours are unaffected.
+43. `labs(colour = NULL)` removes the boundary legend's title, leaving only the label "City of Prague". See [Changing the legend title](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-context-changing-the-legend-title).
+44. `guides(fill = guide_colourbar(...))` customises the density colour bar specifically. Its theme sets the bar's height and width in centimetres, leaving the city-boundary legend unchanged. See [Changing the appearance of titles and captions](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-context-changing-the-appearance-of-titles-and-captions).
+45. Place the legends below the map to leave more horizontal space for the map itself.
+46. Adjust the legend text, legend title and plot caption sizes for the PDF. These sizes are in points. Always inspect the rendered document at a normal reading size to check that the text remains readable.
+
+
+## Step 8: Render and check the report
+
+Save `prague_vehicle_thefts.qmd` and render it using the **Preview** button at the top-right of the Positron editor. Rendering runs the code in order, so the report should work without relying on objects you previously created in the Console. The downloads and base map require an internet connection.
+
+PDF output also requires a LaTeX installation. If you have not already installed TinyTeX, run `quarto install tinytex` in the Positron Terminal (_not_ the R Console), then render again. See Quarto's [PDF installation instructions](https://quarto.org/docs/output-formats/pdf-basics.html#prerequisites).
+
+Open `prague_vehicle_thefts.pdf` beside the Quarto file and compare it with the exercise checklist. Check that the figure reference resolves, the caption states the finding, the map and legends are readable, and no R code or raw output appears. If rendering produces an error or warning, use the chunk label to find the relevant code and investigate it before sharing the report.
+
+You can now return to your own solution and decide whether any of these choices would improve your code, map or explanation.
