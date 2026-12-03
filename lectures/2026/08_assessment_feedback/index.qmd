@@ -1,0 +1,255 @@
+---
+title: "Lecture 8: Assessment 1 feedback"
+subtitle: "SECU0005 Crime Mapping | 2026"
+# Delivery date to be confirmed; the shared title template does not display dates.
+title-illustration: assets/02_first_crime_map_transparent.png
+title-illustration-alt: "Three people turning crime records into points on a street map and discussing the map beside a laptop."
+title-slide-attributes:
+  data-background-color: "#361a54"
+format:
+  revealjs:
+    embed-resources: true
+    # This deck has no mathematical notation requiring an external renderer.
+    html-math-method: plain
+    include-after-body: ../accessibility.html
+    controls: true
+    controls-layout: edges
+    transition: none
+    background-transition: none
+    center-title-slide: false
+    code-block-height: 700px
+    template-partials:
+      - ../title-slide.html
+execute:
+  echo: true
+---
+```{r}
+#| label: week08-setup
+#| include: false
+
+pacman::p_load(tidyverse)
+```
+
+
+--------------------------------------------------------------------------------
+
+
+## Today
+
+::: {.nonincremental}
+* Feedback from Assessment 1
+* Quiz
+* Assessment 1 marks and feedback
+:::
+
+
+
+# Feedback from Assessment 1
+
+
+## Check for problems before you submit
+
+
+`object 'northumbria_districts' not found`
+
+`The pipe operator requires a function call as RHS`
+
+`argument "boundary" is missing, with no default`
+
+`formal argument "legend.title" matched by multiple actual arguments`
+
+`st_crs(x) == st_crs(y) is not TRUE`
+
+::: {.fragment .top-space}
+**Use `learncrimemapping::check_code()`**
+:::
+
+
+
+## Check you've done everything that's needed
+
+> Map 2 should show the annual rate of anti-social behaviour per 100,000 people in 2022 for each ward in the City of Newcastle upon Tyne.
+
+> Your script file should include the code needed to save your maps as two separate A4 size PDF documents
+
+
+## Make sure density layers cover exactly the area you have data for
+
+::: {.nobullets}
+* Density layer areas for which you have no data → `hotspot_clip()`
+* Density layer doesn't cover whole area you have data for → `hotspot_grid()`
+* This assessment required both
+:::
+
+
+## Think about cell size and bandwidth
+
+::: {.nobullets}
+* Grid too blocky → cell size too large
+* Code runs too slowly → cell size too small
+* Just one blob → bandwidth too large
+* Hotspots look like noise → bandwidth too small
+:::
+
+::: {.fragment}
+**Start with**
+
+**`cell_size = 250`** (for city map) or **`cell_size = 1000`** (for county map)
+
+**`bandwidth_adjust = 0.5`**
+:::
+
+
+## Make text meaningful
+
+::: {.nobullets}
+- “Rate” → **“ASB incidents per 100,000 residents”**
+- “KDE” → **“Concentrations of anti-social behaviour”**
+- Text goes off page → break across lines/reduce font size
+- Legend title takes up too much horizontal space <br>&nbsp;&nbsp;→ break across lines/reduce font size
+:::
+
+
+## Keep code simple
+
+
+::: {.fragment}
+```r
+asb_counts <- asb |>
+  st_join(
+    wards |> select(ward_code),
+    join = st_intersects,
+    left = FALSE
+  ) |>
+  st_drop_geometry() |>
+  count(ward_code, name = "asb_count")
+```
+:::
+
+::: {.fragment .top-space}
+… could have been replaced with just:
+
+```r
+asb_counts <- hotspot_count(asb, grid = wards)
+```
+:::
+
+
+## Keep code simple
+
+:::: {.columns}
+
+::: {.column width="50%"}
+```r
+incidents_raw <- here("data", "raw", "northumbria_asb.tab") |> 
+  read_tsv() |>
+  janitor::clean_names()
+
+x_column <- intersect(
+  c("easting", "eastings", "x", "longitude"),
+  names(incidents_raw)
+)
+
+y_column <- intersect(
+  c("northing", "northings", "y", "latitude"),
+  names(incidents_raw)
+)
+
+if (length(x_column) == 1 && length(y_column) == 1) {
+  incidents <- incidents_raw |>
+    sf::st_as_sf(
+      coords = c(x_column, y_column),
+      crs = 4326,
+      remove = TRUE
+    )
+} else if ("geometry" %in% names(incidents_raw)) {
+  incidents <- incidents_raw |>
+    sf::st_as_sf(
+      wkt = "geometry",
+      crs = 4326
+    )
+} else {
+  stop(
+    paste(
+      "Could not identify the incident coordinates.",
+      "Run names(incidents_raw) in the Console",
+      "and check the column names."
+    )
+  )
+}
+```
+:::
+
+::: {.column width="50%" .fragment}
+… could have been replaced with just:
+
+```r
+incidents <- here("data", "raw", "northumbria_asb.tab") |> 
+  read_tsv() |>
+  janitor::clean_names() |> 
+  st_as_sf(coords = c("longitude", "latitude"), crs = "EPSG:4326")
+```
+:::
+
+::::
+
+
+## Quiz
+
+::: {.center .quiz-slide}
+![](assets/quiz.jpeg){fig-alt="Quiz time"}
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## What happens if you fail an assessment?
+
+::: {.notes}
+Carried forward from 2025: confirm against the programme rules before teaching.
+Condonement depends on credits and programme requirements, not simply the
+number of modules. See the current UCL Academic Manual:
+https://www.ucl.ac.uk/study/current-students/academic-manual/chapters/chapter-4-assessment-framework-taught-programmes/section-3-progression-award
+:::
+
+<40% on an assessment but >40% overall for that module
+: Pass -- no further action needed
+
+1--39% on one/two modules *and* >40% year average *and* no missed assessments
+: Condoned pass -- no further action needed
+
+<40% on multiple modules *or* <40% year average *or* any missed assessments
+: Sit/resit missed/failed assessments in the summer
+
+
+--------------------------------------------------------------------------------
+
+
+## If you didn't get the mark you wanted
+
+::: {.nobullets}
+* :page_facing_up: read the feedback
+* :page_facing_up: read the feedback again
+* :pencil2: write down _three_ things you want to do differently next time
+* :wave: ask me if there is anything you are not clear about
+:::
+
+::: {.fragment}
+**If you don't make concrete changes, you won't improve.** Hoping things go 
+better next time is not a good plan.
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## This week
+
+::: {.nonincremental .nobullets}
+* :book: complete chapter 14
+* :computer: complete this week's exercise
+* :computer: complete any previous exercises you missed
+* :wave: ask questions at any time
+:::
+

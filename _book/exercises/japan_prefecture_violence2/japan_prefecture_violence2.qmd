@@ -1,0 +1,200 @@
+---
+title: "Violent crime in Japanese prefectures, 2012"
+author: "Joe Bloggs"
+date: today
+date-format: "D MMMM YYYY"
+format:
+  html:
+    embed-resources: true
+    cap-location: top
+execute:
+  echo: false
+---
+
+```{r}
+#| label: setup
+#| output: false
+#| message: false
+
+# Load packages
+pacman::p_load(gt, here, httr2, tidyverse)
+```
+
+```{r}
+#| label: download-data
+#| output: false
+
+# Download original crime and population data into the workspace
+request(
+  "https://mpjashby.github.io/crimemappingdata/japan_violence_counts.rds"
+) |>
+  req_perform(path = here("data", "raw", "japan_violence_counts.rds"))
+```
+
+```{r}
+#| label: load-data
+#| output: false
+
+# Read crime and population data, removing the repeated prefix from measure
+# names
+violence <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |>
+  janitor::clean_names() |>
+  # Remove constant text in the `measure` column to make the values easier to
+  # work with
+  mutate(measure = str_remove(measure, "number of "))
+```
+
+```{r}
+#| label: calculate-rates
+#| output: false
+
+# Extract population from the raw data
+prefecture_pop <- violence |>
+  filter(measure == "population (thousands)") |>
+  # Keep only the prefecture names and the population value, but change the
+  # ambiguous column name `value` to `pop`, which is more descriptive
+  select(prefecture, pop = value) |>
+  # Convert the population measure to number of people, since in the raw data it
+  # is in thousands
+  mutate(pop = pop * 1000)
+
+# Extract violence counts from the raw data, join population and calculate rates
+violence_rates <- violence |>
+  # Keep only the crime types we are interested in
+  filter(measure %in% c("homicides", "robberies")) |>
+  # Rename the ambiguous `measure` and `value` columns
+  rename(crime_type = measure, crimes = value) |>
+  # Join population counts
+  left_join(prefecture_pop, by = join_by(prefecture == prefecture)) |>
+  # Calculate incidence rates
+  mutate(rate = crimes / pop * 100000)
+```
+
+```{r}
+#| label: summary-statistics
+#| output: false
+
+# Select the highest/lowest rate prefectures for each individual crime type
+highest <- violence_rates |>
+  slice_max(order_by = rate, n = 5, by = crime_type)
+lowest <- violence_rates |>
+  slice_min(order_by = rate, n = 5, by = crime_type)
+```
+
+The Statistics Bureau of Japan supplies crime counts for Japan's `r nrow(prefecture_pop)` prefectures. This report describes regional variation in recorded homicide and robbery in 2012. All rates are expressed as recorded crimes per 100,000 residents. The rates for all prefectures are also shown in @tbl-rates in the appendix.
+
+
+## Homicide
+
+The prefectures with the highest rates of homicide in 2012 were `r pull(filter(highest, crime_type == "homicides"), prefecture)` prefectures, while the lowest rates of homicide were in `r pull(filter(lowest, crime_type == "homicides"), prefecture)` prefectures. While Hyogo had the highest homicide rate, the rate in Osaka was almost identical. @fig-homicide shows the rate in each prefecture.
+
+
+```{r}
+#| label: fig-homicide
+#| fig-cap: "Rate of recorded homicides, 2012"
+#| fig-asp: 1.2
+
+violence_rates |>
+  # Keep only rows related to homicide
+  filter(crime_type == "homicides") |>
+  # Sort prefectures by homicide rate
+  mutate(prefecture = fct_reorder(prefecture, rate)) |>
+  # Initialise chart
+  ggplot() +
+  # Specify link between data columns and chart axes
+  aes(x = rate, y = prefecture) +
+  # Add bars to the chart based on calculated rates
+  geom_col(fill = "#361a54") +
+  # Remove unnecessary space between bars and their labels
+  scale_x_continuous(expand = c(0, NA)) +
+  # Specify labels
+  labs(
+    x = "recorded homicides per 100,000 residents, 2012",
+    y = NULL
+  ) +
+  # Remove unnecessary elements from the chart
+  theme_minimal() +
+  # Fine-tune the appearance of the supporting elements
+  theme(
+    # Remove unnecessary grid lines
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+```
+
+
+## Robbery
+
+The prefectures with the highest rates of robbery in 2012 were `r pull(filter(highest, crime_type == "robberies"), prefecture)` prefectures, while the lowest rates of robbery were in `r pull(filter(lowest, crime_type == "robberies"), prefecture)` prefectures. @fig-robbery shows the rate in each prefecture. The rate of recorded robberies in Osaka prefecture was substantially higher than in any other prefecture. Note that these rates include both personal and commercial robberies of all types.
+
+
+```{r}
+#| label: fig-robbery
+#| fig-cap: "Rate of recorded robberies, 2012"
+#| fig-asp: 1.2
+
+violence_rates |>
+  # Keep only rows related to robbery
+  filter(crime_type == "robberies") |>
+  # Sort prefectures by robbery rate
+  mutate(prefecture = fct_reorder(prefecture, rate)) |>
+  # Initialise chart
+  ggplot() +
+  # Specify link between data columns and chart axes
+  aes(x = rate, y = prefecture) +
+  # Add bars to the chart based on calculated rates
+  geom_col(fill = "#993bff") +
+  # Remove unnecessary space between bars and their labels
+  scale_x_continuous(expand = c(0, NA)) +
+  # Specify labels
+  labs(
+    x = "recorded robberies per 100,000 residents, 2012",
+    y = NULL
+  ) +
+  # Remove unnecessary elements from the chart
+  theme_minimal() +
+  # Fine-tune the appearance of the supporting elements
+  theme(
+    # Remove unnecessary grid lines
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+```
+
+
+## Notes on the data
+
+The crime data used in this report were published by the Statistics Bureau of Japan (CC BY) -- more information is available in the [dataset documentation](https://pkgs.lesscrime.info/crimemappingdata/reference/japan_violence_counts.html).
+
+Note that the incidence rates calculated here are based on the number of crimes recorded by police. While police-recorded homicide data is generally considered representative of all homicides because almost all homicides become known to the authorities, an unknown proportion of robberies are not reported to police by the victim and are therefore missing from police records.
+
+The rates presented above are calculated based on residential population. This could skew rates if a proportion of crimes in a prefecture involved victims who lived in another prefecture. This may particularly affect prefectures covering big cities into which people may commute from other prefectures.
+
+
+## Appendix
+
+
+```{r}
+#| label: tbl-rates
+#| tbl-cap: "Recorded homicide and robbery rates, 2012"
+
+# Create a table showing the crime rates in each prefecture, arranged
+# alphabetically to complement rather than duplicate the charts above
+violence_rates |>
+  # Select only the columns we need to create a table
+  select(prefecture, crime_type, rate) |>
+  # Convert to wide format so that there is one column for each type of crime
+  pivot_wider(names_from = crime_type, values_from = rate) |>
+  # Sort prefectures alphabetically
+  arrange(prefecture) |>
+  # Initialise table
+  gt() |>
+  # Format numeric columns
+  fmt_number(columns = c(homicides, robberies), decimals = 2) |>
+  # Add an extra label above the numeric columns to specify what they show
+  tab_spanner(
+    label = "crimes per 100,000 residents",
+    columns = c(homicides, robberies)
+  )
+```
