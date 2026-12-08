@@ -1,0 +1,139 @@
+---
+title: "How the locations of maritime piracy in the Gulf of Aden have evolved over time"
+author: "Joe Bloggs"
+date: today
+date-format: "D MMMM YYYY"
+format: pdf
+execute:
+  echo: false
+---
+
+
+```{r}
+#| label: load-packages
+#| output: false
+
+pacman::p_load(httr2, sf, sfhotspot, tidyverse)
+```
+
+
+```{r}
+#| label: download-data
+#| output: false
+
+# Download piracy incidents data
+# Source: https://pkgs.lesscrime.info/crimemappingdata/reference/gulf_of_aden_piracy.html
+request(
+  "https://mpjashby.github.io/crimemappingdata/gulf_of_aden_piracy.tsv.gz"
+) |>
+  req_perform(path = here::here("data/raw/gulf_of_aden_piracy.tsv.gz"))
+
+# Download Gulf of Aden boundary
+# Source: https://pkgs.lesscrime.info/crimemappingdata/reference/gulf_of_aden_boundary.html
+request(
+  "https://mpjashby.github.io/crimemappingdata/gulf_of_aden_boundary.gml"
+) |>
+  req_perform(path = here::here("data/raw/gulf_of_aden_boundary.gml"))
+```
+
+
+```{r}
+#| label: load-data
+#| output: false
+
+# Calling `crsuggest::suggest_crs()` on the piracy dataset suggests the CRS
+# "South Yemen / Gauss-Kruger zone 8", EPSG:2395
+
+# Load piracy incidents
+piracy <- here::here("data/raw/gulf_of_aden_piracy.tsv.gz") |>
+  # Read data (this function can handle gzipped files directly)
+  read_tsv() |>
+  # Convert names to snake case
+  janitor::clean_names() |>
+  # Convert to SF object
+  st_as_sf(coords = c("longitude", "latitude"), crs = "EPSG:4326") |>
+  # Transform to projected CRS so Gi* cell size can be in metres
+  st_transform("EPSG:2395") |>
+  # Create new column categorising the incidents by year
+  mutate(
+    period = recode_values(
+      year(date),
+      1993:2004 ~ "1993 to 2004",
+      2005:2007 ~ "2005 to 2007",
+      2008:2011 ~ "2008 to 2011",
+      2012:2020 ~ "2012 to 2020"
+    )
+  )
+
+# Load Gulf of Aden boundary
+gulf_of_aden <- here::here("data/raw/gulf_of_aden_boundary.gml") |>
+  # Read data (this function handles GML files)
+  read_sf() |>
+  # Convert column names to snake case
+  janitor::clean_names() |>
+  # Transform to use same CRS as the piracy data
+  st_transform("EPSG:2395")
+```
+
+
+```{r}
+#| label: estimate-density
+#| output: false
+
+# Create a grid of cells we can re-use for each map
+piracy_grid <- hotspot_grid(gulf_of_aden, cell_size = 10000)
+
+# Estimate hotspots of piracy separately for each period
+piracy_hotspots <- piracy |>
+  # Group data according to which period each incident happened in
+  group_by(period) |>
+  # Estimate Gi* and KDE separately for incidents in each period
+  group_modify(
+    \(x, ...) hotspot_gistar(x, grid = piracy_grid, bandwidth_adjust = 0.2)
+  ) |>
+  # Ungroup the dataset
+  ungroup() |>
+  # Convert the result to an SF object (because although `hotspot_gistar()`
+  # returns an SF object, `group_modify()` silently converts it to a tibble)
+  st_as_sf() |>
+  # Clip the result to the boundary of the three central police districts
+  hotspot_clip(gulf_of_aden, quiet = TRUE) |>
+  # Keep only those cells that are significant hotspots
+  filter(gistar > 0, pvalue < 0.05)
+```
+
+
+```{r}
+#| label: fig-hotspots
+#| fig-cap: "Hotspots of reported maritime piracy incidents in the Gulf of Aden, by period"
+#| fig-asp: 1.2
+
+piracy_hotspots |>
+  # Initiate map
+  hotspot_map(
+    # Specify while column in the data should control the density layer
+    aes(fill = kde),
+    # Remove border around grid cells
+    colour = NA,
+    basemap_type = "cartolight",
+    caption = str_glue(
+      "Incident data: Crimes at Sea database. Boundaries: IHO Sea Areas ",
+      "database."
+    )
+  ) +
+  # Add boundary
+  geom_sf(data = gulf_of_aden, colour = "grey50", fill = NA) +
+  # Specify a separate map for each period
+  facet_wrap(vars(period)) +
+  # Add scale to control fill colour of KDE cells
+  scale_fill_gradient(
+    low = "palevioletred",
+    high = "darkred",
+    breaks = range(pull(piracy_hotspots, kde)),
+    labels = c("low", "high"),
+  ) +
+  # Add labels
+  labs(fill = "density of piracy attacks") +
+  # Move legend to bottom, so maps have more horizontal space
+  theme(legend.position = "bottom")
+```

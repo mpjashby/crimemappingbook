@@ -1,0 +1,62 @@
+---
+listing: false
+title: "Piracy hotspots in the Gulf of Aden"
+ready-after: "Chapters 1–7, 11–13, 15"
+output-type: "Quarto PDF report"
+---
+
+Create a short Quarto report showing how hotspots of reported maritime piracy incidents in the Gulf of Aden have changed over time. Write the report text and all the code needed to produce the maps in one Quarto (`.qmd`) file that renders to PDF.
+
+
+## Before you start
+
+Complete Chapters 1–7, 11–13 and 15 of [_Learn Crime Mapping with R_](https://books.lesscrime.info/learncrimemapping/2026/).
+
+You can use this [Quarto report template](https://books.lesscrime.info/learncrimemapping/2026/resources/templates/crime_mapping_report.qmd) as a starting point for writing your report.
+
+
+## What your report must show
+
+Produce four maps showing the hotspots of [maritime piracy incidents within the Gulf of Aden](https://en.wikipedia.org/wiki/Piracy_off_the_coast_of_Somalia). Use one map for each period:
+
+* Up to and including 2004, before the surge in piracy in the mid 2000s.
+* 2005–2007, during the initial surge in attacks.
+* 2008–2011, when attacks in the region extended further offshore.
+* 2012 onwards, as the number of attacks declined.
+
+Use the maps to describe where incidents were concentrated and how those concentrations changed between periods.
+
+Use these two datasets:
+
+* [Reported piracy incidents in the Gulf of Aden](https://pkgs.lesscrime.info/crimemappingdata/reference/gulf_of_aden_piracy.html), in compressed tab-separated format: `https://mpjashby.github.io/crimemappingdata/gulf_of_aden_piracy.tsv.gz`
+* [Boundary of the Gulf of Aden](https://pkgs.lesscrime.info/crimemappingdata/reference/gulf_of_aden_boundary.html), in Geography Markup Language format: `https://mpjashby.github.io/crimemappingdata/gulf_of_aden_boundary.gml`
+
+Use the crsuggest package to find a suitable projected coordinate reference system for these datasets. The incident reports come from the [*Crime at Sea* database](https://doi.org/10.5334/johd.39) and the boundary comes from the Flanders Marine Institute’s [*IHO Sea Areas* dataset](https://www.marineregions.org/).
+
+Note that since this map will cover a larger area than most crime maps you have created previously, it is likely that you will need to use a smaller bandwidth to capture all the patterns in the data. You may wish to create a dot map initially to understand the distribution of incidents, then experiment with different bandwidths to find one that captures the patterns without them being over-simplified or overwhelmed by noise in the data.
+
+
+## Checklist for this exercise
+
+### The report
+
+* The `.qmd` file renders to a PDF with a suitable title, author and date.
+* The report contains the four maps and your description of the patterns. R code, messages and raw R output are hidden.
+* The description identifies locations and compares the patterns visible on the maps.
+
+### The maps
+
+* Each map clearly identifies its period and shows incident density clipped to the Gulf boundary.
+* The maps use the same extent, cell size, bandwidth and colour scale so that readers can compare them. The legend makes clear what the colours measure.
+* An appropriate sequential colour scheme gives the highest density the most visually prominent colour.
+* The boundary and base map provide geographic context without obscuring the density layer.
+* Captions acknowledge the data and base-map sources.
+
+### The code
+
+* The `.qmd` file contains the report text and all analytical code. All necessary packages are loaded at the start.
+* Both original files are downloaded to `data/raw`.
+* The incident points and the boundary use the same suitable projected CRS for the density analysis.
+* Every incident is assigned to exactly one of the four periods using its date.
+* Column and object names use snake case. 
+* Appropriately formatted comments explain each analytical step.

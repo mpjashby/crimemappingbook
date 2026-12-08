@@ -1,0 +1,482 @@
+---
+title: "Lecture 9: Ask me anything"
+subtitle: "SECU0005 Crime Mapping | 2026"
+# Delivery date to be confirmed; the shared title template does not display dates.
+title-illustration: assets/15_mapping_time_dark.png
+title-illustration-alt: "Two students compare three maps showing a concentration of crime shifting over time, alongside a clock and line chart."
+title-slide-attributes:
+  data-background-color: "#361a54"
+format:
+  revealjs:
+    embed-resources: true
+    # This deck has no mathematical notation requiring an external renderer.
+    html-math-method: plain
+    include-after-body: ../accessibility.html
+    controls: true
+    controls-layout: edges
+    transition: none
+    background-transition: none
+    center-title-slide: false
+    code-block-height: 700px
+    template-partials:
+      - ../title-slide.html
+execute:
+  echo: true
+---
+
+
+```{r}
+#| label: load-packages
+#| echo: false
+
+pacman::p_load(gt, tidyverse)
+
+japan_violence <- crimemappingdata::japan_violence_counts |>
+  filter(
+    measure %in% c("number of robberies", "population (thousands)")
+  ) |>
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names() |>
+  mutate(
+    rate = number_of_robberies / (population_thousands * 1000) * 100000
+  ) |>
+  arrange(desc(rate))
+```
+
+
+## Today
+
+::: {.nonincremental}
+* Feedback from last week's exercise
+* Quiz
+* Ask me anything
+:::
+
+
+
+# Feedback from last week's exercise
+
+
+--------------------------------------------------------------------------------
+
+
+## :angry: Read the instructions 
+
+> Create a short Quarto report about variation in recorded violent crime at 
+> prefecture level in Japan in 2012. **Do not include any maps in the report** 
+> but instead include appropriate charts and/or tables.
+
+::: {.fragment .top-space}
+:warning: a very good map would have scored _zero_ marks if this has been an 
+assessment
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Don't load unnecessary packages
+
+This exercise *didn't* need:
+
+* leaflet: no interactive maps
+* sf: no spatial data to wrangle
+* sfhotspot: no maps or hotspot analysis
+
+::: {.fragment}
+*Don't* load dplyr, forcats, ggplot2, lubridate, purrr, readr, stringr, tibble 
+or tidyr if you've loaded tidyverse
+:::
+
+
+--------------------------------------------------------------------------------
+
+
+## Don't use `::` for loaded packages
+
+Either use:
+
+```{r}
+#| eval: false
+#| code-line-numbers: "1,5"
+
+pacman::p_load(tidyverse)
+
+japan_violence <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |>
+  janitor::clean_names()
+```
+
+_or_
+
+```{r}
+#| eval: false
+#| code-line-numbers: "1,5"
+
+pacman::p_load(janitor, tidyverse)
+
+japan_violence <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |>
+  clean_names()
+```
+
+
+--------------------------------------------------------------------------------
+
+
+## Don't create unnecessary objects
+
+:::: {.columns}
+
+::: {.column width="50%"}
+:disappointed:
+```{r}
+#| eval: false
+#| code-line-numbers: "1,4,8"
+
+japan_violence <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds()
+
+japan_wide <- japan_violence |>
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names()
+
+japan_rates <- japan_wide |>
+  mutate(
+    population = population_thousands * 1000,
+    homicide_rate = number_of_homicides / population * 100000,
+    robbery_rate = number_of_robberies / population * 100000
+  )
+```
+:::
+
+::: {.column width="50%" .fragment}
+:sunglasses:
+```{r}
+#| eval: false
+#| code-line-numbers: "1"
+
+japan_rates <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |>
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names() |>
+  mutate(
+    population = population_thousands * 1000,
+    homicide_rate = number_of_homicides / population * 100000,
+    robbery_rate = number_of_robberies / population * 100000
+  )
+```
+:::
+
+::::
+
+
+--------------------------------------------------------------------------------
+
+
+## Don't overwrite existing objects
+
+:::: {.columns}
+
+::: {.column width="50%"}
+:disappointed:
+```{r}
+#| eval: false
+#| code-line-numbers: "1,4,8"
+
+japan_rates <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds()
+
+japan_rates <- japan_rates |>
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names()
+
+japan_rates <- japan_rates |>
+  mutate(
+    population = population_thousands * 1000,
+    homicide_rate = number_of_homicides / population * 100000,
+    robbery_rate = number_of_robberies / population * 100000
+  )
+```
+:::
+
+::: {.column width="50%" .fragment}
+:sunglasses:
+```{r}
+#| eval: false
+#| code-line-numbers: "1"
+
+japan_rates <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |>
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names() |>
+  mutate(
+    population = population_thousands * 1000,
+    homicide_rate = number_of_homicides / population * 100000,
+    robbery_rate = number_of_robberies / population * 100000
+  )
+```
+:::
+
+::::
+
+
+--------------------------------------------------------------------------------
+
+
+## Don't include blank lines _inside_ pipelines
+
+:::: {.columns}
+
+::: {.column width="50%"}
+:disappointed:
+```r
+japan_rates <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |> 
+
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names() |>
+
+  mutate(
+    population = population_thousands * 1000,
+    homicide_rate = number_of_homicides / population * 100000,
+    robbery_rate = number_of_robberies / population * 100000
+  )
+
+national_rates <- japan_rates |>
+  
+  summarise(
+    homicide_rate = sum(number_of_homicides) / sum(population) * 100000, 
+    .by = crime_type
+  )
+```
+:::
+
+::: {.column width="50%" .fragment}
+:sunglasses:
+```r
+japan_rates <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |> 
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names() |>
+  mutate(
+    population = population_thousands * 1000,
+    homicide_rate = number_of_homicides / population * 100000,
+    robbery_rate = number_of_robberies / population * 100000
+  )
+
+national_rates <- japan_rates |>
+  summarise(
+    homicide_rate = sum(number_of_homicides) / sum(population) * 100000, 
+    .by = crime_type
+  )
+```
+:::
+
+::::
+
+
+--------------------------------------------------------------------------------
+
+
+## Don't omit blank lines _between_ pipelines
+
+:::: {.columns}
+
+::: {.column width="50%"}
+:disappointed:
+```r
+japan_rates <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |> 
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names() |>
+  mutate(
+    population = population_thousands * 1000,
+    homicide_rate = number_of_homicides / population * 100000,
+    robbery_rate = number_of_robberies / population * 100000
+  )
+national_rates <- japan_rates |>
+  summarise(
+    homicide_rate = sum(number_of_homicides) / sum(population) * 100000, 
+    .by = crime_type
+  )
+```
+:::
+
+::: {.column width="50%" .fragment}
+:sunglasses:
+```r
+japan_rates <- here("data", "raw", "japan_violence_counts.rds") |>
+  read_rds() |> 
+  pivot_wider(names_from = measure, values_from = value) |>
+  janitor::clean_names() |>
+  mutate(
+    population = population_thousands * 1000,
+    homicide_rate = number_of_homicides / population * 100000,
+    robbery_rate = number_of_robberies / population * 100000
+  )
+
+national_rates <- japan_rates |>
+  summarise(
+    homicide_rate = sum(number_of_homicides) / sum(population) * 100000, 
+    .by = crime_type
+  )
+```
+:::
+
+::::
+
+
+--------------------------------------------------------------------------------
+
+
+## Charts show patterns better than tables
+
+:::: {.columns}
+
+::: {.column width="50%"}
+:disappointed:
+```{r}
+#| echo: false
+#| fig-asp: 0.9
+
+japan_violence |>
+  head(n = 10) |>
+  select(prefecture, rate) |>
+  gt() |>
+  cols_label(
+    prefecture = "prefecture",
+    rate = html("robberies per<br>100,000 residents")
+  ) |>
+  fmt_number(columns = rate, decimals = 1)
+```
+:::
+
+::: {.column width="50%" .fragment}
+:sunglasses:
+```{r}
+#| echo: false
+#| fig-asp: 0.8
+
+japan_violence |>
+  head(n = 10) |>
+  ggplot() +
+  aes(
+    x = rate,
+    y = reorder(prefecture, rate),
+    label = scales::number(rate, accuracy = 0.1, suffix = " ")
+  ) +
+  geom_col(fill = "steelblue") +
+  geom_text(colour = "white", hjust = 1) +
+  labs(
+    x = "robberies per 100,000 residents",
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+```
+:::
+
+::::
+
+
+
+--------------------------------------------------------------------------------
+
+
+## Alphabetical is usually not the best order for bar charts
+
+:::: {.columns}
+
+::: {.column width="50%"}
+:disappointed:
+```{r}
+#| echo: false
+#| fig-asp: 0.8
+
+japan_violence |>
+  head(n = 10) |>
+  ggplot() +
+  aes(
+    x = rate,
+    y = prefecture,
+    label = scales::number(rate, accuracy = 0.1, suffix = " ")
+  ) +
+  geom_col(fill = "steelblue") +
+  geom_text(colour = "white", hjust = 1) +
+  labs(
+    x = "robberies per 100,000 residents",
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+```
+:::
+
+::: {.column width="50%" .fragment}
+:sunglasses:
+```{r}
+#| echo: false
+#| fig-asp: 0.8
+
+japan_violence |>
+  head(n = 10) |>
+  ggplot() +
+  aes(
+    x = rate,
+    y = reorder(prefecture, rate),
+    label = scales::number(rate, accuracy = 0.1, suffix = " ")
+  ) +
+  geom_col(fill = "steelblue") +
+  geom_text(colour = "white", hjust = 1) +
+  labs(
+    x = "robberies per 100,000 residents",
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+```
+:::
+
+::::
+
+::: {.fragment}
+:warning: Alphabetical _can_ be a good order for tables
+:::
+
+
+
+## Quiz
+
+::: {.center .quiz-slide}
+![](assets/quiz.jpeg){fig-alt="" role="presentation"}
+:::
+
+
+
+--------------------------------------------------------------------------------
+
+
+# Ask me anything
+
+
+--------------------------------------------------------------------------------
+
+
+# This week
+
+::: {.nonincremental .nobullets}
+* :book: complete chapter 15
+* :computer: complete this week's exercise
+* :wave: ask questions at any time
+:::
+
