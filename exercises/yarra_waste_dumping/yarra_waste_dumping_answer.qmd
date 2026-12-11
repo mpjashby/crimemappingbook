@@ -1,0 +1,489 @@
+---
+listing: false
+format:
+  html:
+    code-overflow: wrap
+title: "Concentrations of illegal waste dumping in Yarra, Victoria, 2018: specimen answer"
+---
+
+[Return to the exercise](index.qmd).
+
+{{< include ../_specimen_header_r.qmd >}}
+
+## The finished report
+
+[Read the finished specimen report (PDF)](yarra_waste_dumping.pdf).
+
+[Download the complete Quarto specimen](yarra_waste_dumping.qmd){download="yarra_waste_dumping.qmd"}.
+
+Save the Quarto file as `yarra_waste_dumping.qmd` in your `crime_mapping` workspace. Make sure that the workspace contains a `data/raw` folder before rendering it. The file contains all the code and report text; the code blocks below explain the code, with numbered explanations added.
+
+
+## Step 1: The YAML header
+
+The first part of a Quarto document is the header, written in a format called YAML. This specifies a variety of document settings.
+
+```{.yaml code-line-numbers="false"}
+---
+title: "Concentrations of illegal waste dumping in Yarra, Victoria, 2018"
+author: "Joe Bloggs"
+date: today
+format:
+  pdf: 
+    fig-cap-location: top 
+execute: 
+  echo: false 
+---
+```
+
+The header for this document is very similar to the headers explained in previous exercises, so for details of this code see the [explanation of the specimen answer for the Japan violence exercise](../japan_prefecture_violence2/japan_prefecture_violence2_answer.qmd#step-1-the-yaml-header).
+
+
+## Step 2: Load packages
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: load-packages #<1>
+#| output: false #<2>
+
+# Load packages ----
+pacman::p_load(gt, httr2, scales, sf, sfhotspot, tidyverse) #<3>
+```
+````
+1. Name this chunk `load-packages`. At the start of a code chunk, lines beginning with `#| ` specify options for Quarto. The chunk label appears in error messages, making it easier to find the relevant code.
+2. Set `output: false` so that ordinary output from loading the packages is hidden in the finished report. Messages and warnings have separate options.
+3. Use `pacman::p_load()` to load the packages for the report. We use **[httr2](https://httr2.r-lib.org)** to download the files, **[sf](https://r-spatial.github.io/sf/)** to handle suburb boundaries, **[sfhotspot](https://pkgs.lesscrime.info/sfhotspot/)** to draw the maps, **[scales](https://scales.r-lib.org/)** to format numbers and **[tidyverse](https://tidyverse.tidyverse.org)** to read, summarise and plot the data. The specimen also loads **[gt](https://gt.rstudio.com/)**, although this report has no table. See [Loading packages](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-loading-packages).
+
+## Step 3: Download the original data
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: download-data
+#| output: false
+
+# Download incident data
+request("https://mpjashby.github.io/crimemappingdata/yarra_dumping.tab.gz") |> #<4>
+  req_perform(path = here::here("data/raw/yarra_dumping.tab.gz")) #<5>
+
+# Download boundaries
+request("https://mpjashby.github.io/crimemappingdata/yarra_suburbs.fgb") |>
+  req_perform(path = here::here("data/raw/yarra_suburbs.fgb"))
+```
+````
+4. `request()` specifies the URL of the file to download. The pipe operator (`|>`) passes that request to the next function. See [Downloading and loading data](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-load-data) and [Stringing functions together](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-pipe-operator).
+5. `req_perform()` performs the download that was set up by `request()`. `here()` specifies where the original file should be saved, relative to the `crime_mapping` workspace. See [Keeping your files organised](https://books.lesscrime.info/learncrimemapping/2026/01_getting_started/index.html#sec-create-project).
+
+
+## Step 4: Load and prepare the data
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: load-data 
+#| output: false
+
+## Incidents of illegal waste dumping ----
+waste <- here::here("data/raw/yarra_dumping.tab.gz") |> #<6>
+  # Read data (this function can handle gzipped files directly)
+  read_tsv() |> #<7>
+  # Convert names to snake case
+  janitor::clean_names() |> #<8>
+  # Both datasets contain a column with the suburb name, but these are title
+  # case in the `waste` object and uppercase in the `suburbs` object so we
+  # harmonise these to title case
+  mutate(suburb = str_to_title(suburb)) #<9>
+
+## Boundaries of suburbs in the state of Victoria ----
+suburbs <- here::here("data/raw/yarra_suburbs.fgb") |>
+  # Read data
+  read_sf() |>
+  # Convert names to snake case
+  janitor::clean_names() |>
+  # Update the `loc_name` column to title case so it matches the `suburb` column
+  mutate(loc_name = str_to_title(loc_name)) |> #<10>
+  # Transform to projected CRS
+  st_transform("EPSG:7855") #<11>
+```
+````
+6. Specify the data file using the `here()` function. This makes the path relative to the `crime_mapping` workspace, so it will work on any computer with the same folder structure.
+7. Read the tab-separated incident records. `read_tsv()` can decompress the gzipped file as it reads it.
+8. Convert the column names to snake case so they are easier to type. See [Cleaning column names](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-cleaning-column-names).
+9. Convert suburb names to title case. The spelling and capitalisation must match in both datasets for us to be able to use the names to join the two datasets later on. See [Tidying the content of cells](https://books.lesscrime.info/learncrimemapping/2026/10_messy_data/index.html#sec-tidying-cell-content) and [Transforming values](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-mutate).
+10. Convert `loc_name` to title case so that a name such as “RICHMOND” in the boundary file matches “Richmond” in the incident records.
+11. Transform the suburb polygons to GDA2020 / MGA zone 55 (EPSG:7855), the projected coordinate reference system specified for Yarra. See [Transforming the coordinate reference system](https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-your-first-crime-map-transforming-the-coordinate-reference-system).
+
+
+## Step 5: Calculate the volume dumped in each suburb
+
+Now we have loaded the data, the next thing we need is information about what volume of waste was found dumped in each suburb. We want to know this both for the total volume of all types of waste and for the volume of each type of waste. We will create two new datasets, one for each of these measures.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: wrangle-data 
+#| output: false
+
+# Create dataset of total volume of waste dumped in each suburb
+waste_volume <- waste |> #<12>
+  summarise(volume = sum(volume_m3, na.rm = TRUE), .by = suburb) |> #<13>
+  # Add suburb boundaries
+  left_join(suburbs, by = join_by(suburb == loc_name)) |> #<14>
+  # Convert to an SF object (no arguments needed because R can extract the
+  # necessary information from the existing `geometry` column in the data)
+  st_as_sf() #<15>
+
+# Create dataset of volume of waste of each type dumped in each suburb
+waste_volume_type <- waste |> #<16>
+  # Count the total volume of waste of each type dumped in each suburb
+  summarise(
+    volume = sum(volume_m3, na.rm = TRUE),
+    .by = c(suburb, waste_type)
+  ) |>
+  # Some suburbs might have zero volume for some types of waste. These will be
+  # missing from the summarised data, so we add them back in with `complete()`.
+  complete(suburb, waste_type, fill = list(volume = 0)) |> #<17>
+  # Join boundaries
+  left_join(suburbs, by = join_by(suburb == loc_name)) |> #<18>
+  # Convert to an SF object (no arguments needed because R can extract the
+  # necessary information from the existing `geometry` column in the data)
+  st_as_sf() #<19>
+```
+````
+12. Start with the incident-level waste reports.
+13. Sum the values of `volume_m3` within each suburb to find its total reported volume in cubic metres. With `na.rm = TRUE`, a missing volume is skipped when calculating the sum. The `.by` argument specifies that we want to calculate the sums separately for each unique value in the `suburb` column. See [Summarising rows](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-summarise) and [Missing values](https://books.lesscrime.info/learncrimemapping/2026/10_messy_data/index.html#sec-messy-data-missing-values).
+14. Join the total waste volume in each suburb to the suburb boundaries using the suburb name columns in the two datasets: `suburb` in the incident data and `loc_name` in the boundaries. See [Combining datasets](https://books.lesscrime.info/learncrimemapping/2026/09_mapping_areas/index.html#sec-mapping-areas-combining-datasets).
+15. Tell R to use the joined geometry column to treat the result as an SF object. See [Converting data to an SF object](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-converting-our-data-to-an-sf-object).
+16. Repeat this process, but this time group by both suburb and waste type to find the total volume of each type of waste in each suburb.
+17. If a suburb had no reports of a particular type of waste, that combination of suburb and waste type will be missing from the summarised data. Use `complete()` to add those missing combinations back in, giving them a volume of zero. For example, if a suburb had no furniture reports, give it a furniture volume of zero so that its polygon can still appear on the furniture map.
+18. Match each suburb and waste-type total to its suburb polygon. Rows for different types of waste in the same suburb now have the same geometry.
+19. Convert the joined data to an SF object. Each row now has both a volume for one waste type and a polygon that we can colour using that volume.
+
+In the report text, introduce the data and explain how the way incidents are recorded might affect the findings. For example:
+
+````markdown
+This report identifies the parts of the City of Yarra that had the highest volume of illegal waste dumping in 2018. Incidents are recorded by the city authorities if the incidents are reported to them by other agencies or directly by members of the public. It is likely that the number of recorded incidents underestimates the actual number of incidents that occur, since not all land owners will report to the City authorities and some dumping may occur on land without a clear owner or manager who might report it.
+
+In 2018 there were `r knitr::inline_expr("comma(nrow(waste))")` incidents of illegal dumping of waste in Yarra, with `r knitr::inline_expr("comma(sum(pull(waste_volume, \"volume\")))")` cubic metres of waste being reported as dumped. The typical incident involved only a small quantity of waste, with half of reported incidents involving `r knitr::inline_expr("median(pull(waste, volume_m3))")` cubic metre of waste or less and no incidents involving more than `r knitr::inline_expr("number(max(pull(waste, volume_m3)))")` cubic metres of waste.
+````
+
+This text includes inline R code that allows us to insert the results of running R code directly into the report. For example, `r knitr::inline_expr("nrow(waste)")` inserts the number of rows in the `waste` dataset, which tells us the number of reported waste incidents, while `r knitr::inline_expr("sum(pull(waste_volume, \"volume\"))")` inserts the total volume of waste reported as dumped. See [Inline R code](https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-r-code-in-quarto). Note that several of these inline code expressions use functions from the [scales](https://scales.r-lib.org/) package to format the numbers for the report. See [Formatting numbers using the scales package](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-context-formatting-numbers-using-the-scales-package).
+
+
+## Step 6: Identify the suburbs with the most dumped waste
+
+It's often useful to be able to highlight the areas with the highest counts or rates of a particular type of crime or incident. In this case that means the suburbs with the highest volume of reported dumped waste. So our next task is to identify the suburbs with the largest volumes of dumped waste and calculate their share of the total volume.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: top-suburbs 
+#| output: false
+
+top_suburbs <- waste_volume |> #<20>
+  mutate(
+    # Calculate the proportion of waste dumped in each suburb
+    prop = volume / sum(volume), #<21>
+    # Construct a suitable label for each suburb
+    label = str_glue("{suburb} ({percent(prop, accuracy = 1)})") #<22>
+  ) |>
+  # Keep only the three suburbs with the highest volume of dumped waste
+  slice_max(order_by = volume, n = 3) #<23>
+```
+````
+20. Use the suburb totals to identify the places accounting for the largest volumes of waste.
+21. Divide the volume of dumped waste in each suburb by the total volume across all rows to find its share of the city total.
+22. Combine each suburb name with its share of the total, rounded to the nearest percentage point. Braces (`{}`) tell `str_glue()` which expressions to evaluate.
+23. Keep the suburbs with the three largest recorded volumes. If suburbs tie for third place, `slice_max()` keeps all of them by default.
+
+In the report text, we can refer readers to the results and explain what they show. We can also refer to figures that we will create later in the code.
+
+````markdown
+@fig-suburb-map shows the overall volume of illegal waste dumped in each suburb of Yarra in 2018. The `r knitr::inline_expr("nrow(top_suburbs)")` suburbs with the highest volume of illegal waste dumping (out of the `r knitr::inline_expr("nrow(waste_volume)")` suburbs in the city) accounted for `r knitr::inline_expr("percent(sum(pull(top_suburbs, prop)), accuracy = 1)")` of the total volume of waste reported as dumped in Yarra. Those suburbs were `r knitr::inline_expr("pull(top_suburbs, label)")`. It is not possible with the available data to identify where within each suburb dumping incidents were most concentrated. Further analysis would be necessary to identify the streets or open spaces with most incidents.
+````
+
+
+## Step 7: Map the volume dumped in each suburb
+
+::: {.callout-warning}
+#### Think carefully before mapping different types of incident together
+
+In this section we will create a map showing the total volume of waste dumped in each suburb. In this case, it is reasonable to combine all types of waste together, because the volume of dumped waste is a meaningful measure regardless of the type of waste. 
+
+In other cases, it may not be appropriate to combine different types of incident together. For example, it would _not_ be appropriate to produce a single map showing the total number of incidents of both assault and theft, because these are very different types of crime and combining them would not produce a meaningful measure. In general, you should only combine different types of incident together if the combined measure is meaningful and useful for your analysis. **Do not produce maps showing the concentrations of 'all crime' or several different types of crime together.**
+:::
+
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: fig-suburb-map #<24>
+#| fig-cap: "Volume of illegal waste dumped in Yarra suburbs, 2018" #<25>
+#| fig-asp: 1 #<26>
+#| out-width: "100%" #<27>
+
+hotspot_map(
+  waste_volume, #<28>
+  aes(fill = volume), #<29>
+  basemap_type = "cartolight", #<30>
+  caption = "Data from City of Yarra and Geoscape Australia" #<31>
+) +
+  # Add suburb labels #<32>
+  geom_sf_label(
+    aes(label = str_wrap(loc_name, width = 10)), #<33>
+    data = suburbs, #<34>
+    alpha = 0.5, #<35>
+    fill = "white", #<36>
+    linewidth = 0, #<37>
+    size = 2.25 #<38>
+  ) +
+  # Control the colour scale showing waste volume #<39>
+  scale_fill_distiller(
+    palette = "Greens", #<40>
+    direction = 1, #<41>
+    labels = label_comma() #<42>
+  ) +
+  # Add labels
+  labs(fill = "volume of\ndumped waste,\ncubic metres") + #<43>
+  theme(
+    # Give the legend a semi-transparent background
+    legend.background = element_rect(colour = NA, fill = rgb(1, 1, 1, 0.75)), #<44>
+    # Move legend to the right-hand side of the map
+    legend.justification = c(1, 0), #<45>
+    legend.margin = margin(6, 6, 6, 6), #<46>
+    legend.position = "inside", #<47>
+    legend.position.inside = c(0.98, 0.15) #<48>
+  )
+```
+````
+24. Give the map the label `fig-suburb-map`. Writing `@fig-suburb-map` in the report text inserts the figure number so readers can find the map.
+25. Give the map a caption identifying the measure, place and year. The `fig-cap-location: top` setting in the header places it above the map.
+26. Set the figure’s height equal to its width to give the map a square plotting area.
+27. Let the map take up the full available width in the report.
+28. Base the map on the dataset we created that contains the total volume of waste in each suburb.
+29. Use each polygon’s fill colour to represent the volume reported in that suburb. See [Controlling aesthetics](https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-aesthetics).
+30. Add a pale CARTO base map so that readers can recognise places without the background competing with the data. See [Base maps](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-base-maps).
+31. Credit the City of Yarra and Geoscape Australia on the map itself. See [Using captions to add author and other information](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-captions).
+32. Add a label to each polygon to help readers identify places.
+33. Use the suburb names as labels. Wrap them over several lines where needed.
+34. Take the names and label positions from the suburb boundaries.
+35. Make the labels partly transparent so that some of the underlying map remains visible.
+36. Use a white background to keep the label text readable.
+37. Remove the outline around each label.
+38. Set the size of the label text. Check that it is readable in the finished report.
+39. Choose a continuous colour scale to show differences in volume. See [Controlling fill colours when mapping rates](https://books.lesscrime.info/learncrimemapping/2026/09_mapping_areas/index.html#sec-hotspot-map-mapping).
+40. Use shades of green for the volume scale.
+41. Order the colours so that larger values correspond to darker fills.
+42. Use commas to separate thousands in the numbers in the legend, to make them slightly easier to read.
+43. Give the fill legend a title explaining what the colours show. Each `\n` starts a new line. See [Changing the legend title](https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-map-context-changing-the-legend-title).
+44. Give the legend a white background with 75% opacity and no border so that the text is readable over the map. See [ggplot2 themes](https://books.lesscrime.info/learncrimemapping/2026/14_no_maps/index.html#sec-themes).
+45. Use the bottom-right corner of the legend as its anchor point.
+46. Leave six points of space on each side of the legend content.
+47. Place the legend inside the map panel.
+48. Position the anchor 98% of the way across the map and 15% of the way up. These values have been selected by trial and error.
+
+
+## Step 8: Calculate the volume of each type of waste
+
+We have already calculated the total volume of dumped waste in each suburb. We also want to know the total volume of each _type_ of waste across the whole city, and the share of the total that each type represents. This will allow us to compare the different types of waste.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: waste-type-total 
+#| output: false
+
+waste_type_totals <- waste |> #<49>
+  # Calculate total volume of waste of each type
+  summarise(volume = sum(volume_m3, na.rm = TRUE), .by = waste_type) |> #<50>
+  mutate(
+    # Calculate proportion of waste that was of each type
+    prop = volume / sum(volume), #<51>
+    # Construct text showing each type and proportion
+    label = str_glue(
+      "{str_to_lower(waste_type)} ({percent(prop, accuracy = 0.1)})" #<52>
+    )
+  ) |>
+  # Arrange types in descending order of proportion of total waste volume
+  arrange(desc(prop)) #<53>
+```
+````
+49. Start with the incident records.
+50. Sum the recorded cubic metres for each waste type across all suburbs, skipping missing volumes. Each row in the result represents one type of waste.
+51. Divide each type’s volume by the volume of all waste reported in Yarra. This gives its share of the city-wide total.
+52. Construct a label that we can insert into the report text. Combine the lower-case waste type with its percentage of the total volume, rounded to one decimal place.
+53. Sort the rows from the largest share to the smallest so the text lists the waste types in that order. See [Arranging rows](https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#arranging-rows).
+
+
+## Step 9: Compare waste types
+
+In the report text, we can refer readers to the results we have just calculated and explain what they show. 
+
+````markdown
+Dumped waste was categorised into several types. @fig-types shows the volume of illegal waste of each type dumped in Yarra in 2018. The most common types of waste to be dumped were `r knitr::inline_expr("pull(waste_type_totals, label)")`.
+````
+
+As well as mentioning the totals by waste type in the text, we can include a bar chart to show the differences more clearly. The chart will have horizontal bars, with the length of each bar showing the volume of dumped waste of that type. We will also add a label beside each bar showing its share of the total volume.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: fig-types
+#| fig-cap: "Volume of illegal waste of different types dumped in Yarra suburbs, 2018"
+#| fig-asp: 0.5
+
+waste_type_totals |> #<54>
+  mutate(waste_type = fct_reorder(waste_type, prop)) |> #<55>
+  ggplot() + #<56>
+  aes(x = volume, y = waste_type, label = percent(prop, accuracy = 0.1)) + #<57>
+  geom_col(fill = "darkgreen") + #<58>
+  geom_text(hjust = 0, size = 2.5) + #<59>
+  scale_x_continuous(labels = label_comma(), expand = expansion(c(0, 0.15))) + #<60>
+  # Set the chart labels
+  labs(
+    subtitle = "percentages show percentage of total volume of dumped waste", #<61>
+    x = "volume of dumped waste, cubic metres",
+    y = NULL,
+    caption = "Data from City of Yarra and Geoscape Australia"
+  ) +
+  theme_minimal() + #<62>
+  # Adjust the plot theme
+  theme(
+    # Remove grid lines on y-axis
+    panel.grid.major.y = element_blank(), #<63>
+    panel.grid.minor.y = element_blank(), #<64>
+    # Move subtitle left
+    plot.title.position = "plot" #<65>
+  )
+```
+````
+54. Use the totals for each waste type as the chart data.
+55. Order the waste types by their share of total volume. On the vertical axis, this puts the type with the largest share at the top. See [Controlling the order of categorical variables](https://books.lesscrime.info/learncrimemapping/2026/14_no_maps/index.html#sec-factors).
+56. Start the chart using the data passed along the pipe. We add the following layers using `+`. See [Making charts with ggplot2 and ggauto](https://books.lesscrime.info/learncrimemapping/2026/14_no_maps/index.html#sec-making-charts).
+57. Use volume for bar length, waste type for the vertical axis and percentage of total volume (suitably formatted using `percent()` from the scales package) for the label.
+58. Draw a dark green bar for each waste type.
+59. Add the percentage labels. Setting `hjust = 0` puts the left edge of each label at the end of its bar.
+60. Use commas to separate thousands on the volume axis. The two expansion values leave no extra space at zero and add 15% at the upper end, to leave space for the percentage labels.
+61. Explain what the percentages beside the bars measure.
+62. Use a simple theme that minimises distractions.
+63. Remove the major horizontal grid lines so that they do not compete with the bars.
+64. Remove the minor horizontal grid lines as well.
+65. Align the subtitle with the whole plot, including the area occupied by the category names.
+
+
+## Step 10: Map general waste
+
+In the report text, we can again refer readers to the results and explain what they show.
+
+````markdown
+The suburbs with the largest reported volumes varied by waste type. @fig-gen-waste shows that Richmond and Fitzroy had the highest reported volumes of general waste. Abbotsford had a particularly high reported volume of furniture waste (@fig-furniture).
+````
+
+We then add the code needed to map the volume of _general_ waste dumped in each suburb. The code is very similar to the code used to map the total volume of all types of waste, but we filter the data to keep only the rows for general waste.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: fig-gen-waste
+#| fig-cap: "Volume of illegal general waste dumped in Yarra suburbs, 2018"
+#| fig-asp: 1
+#| out-width: "100%" 
+
+waste_volume_type |>
+  filter(waste_type == "General waste") |>
+  # Draw the map
+  hotspot_map(
+    aes(fill = volume),
+    basemap_type = "cartolight",
+    caption = "Data from City of Yarra and Geoscape Australia"
+  ) +
+  # Add suburb labels
+  geom_sf_label(
+    aes(label = str_to_upper(str_wrap(loc_name, width = 10))),
+    data = suburbs,
+    alpha = 0.5,
+    fill = "white",
+    linewidth = 0,
+    size = 2.25
+  ) +
+  # Control the colour scale showing waste volume
+  scale_fill_distiller(
+    palette = "Greens",
+    direction = 1,
+    labels = label_comma()
+  ) +
+  # Add labels
+  labs(fill = "volume of\ndumped waste,\ncubic metres") +
+  # Adjust the plot theme
+  theme(
+    # Give the legend a semi-transparent background
+    legend.background = element_rect(colour = NA, fill = rgb(1, 1, 1, 0.75)),
+    # Move legend to the right-hand side of the map
+    legend.justification = c(1, 0),
+    legend.margin = margin(6, 6, 6, 6),
+    legend.position = "inside",
+    legend.position.inside = c(0.98, 0.15)
+  )
+```
+````
+
+
+## Step 11: Map furniture
+
+Next we add a map of the volume of _furniture_ dumped in each suburb. The code is again very similar to the previous maps, but we filter the data to keep only the rows for furniture.
+
+````{verbatim}
+#| attr.source: 'code-line-numbers="false"'
+```{r}
+#| label: fig-furniture
+#| fig-cap: "Volume of furniture waste dumped in Yarra suburbs, 2018"
+#| fig-asp: 1
+#| out-width: "100%"
+
+waste_volume_type |>
+  filter(waste_type == "Furniture") |>
+  # Draw the map
+  hotspot_map(
+    aes(fill = volume),
+    basemap_type = "cartolight",
+    caption = "Data from City of Yarra and Geoscape Australia"
+  ) +
+  # Add suburb labels
+  geom_sf_label(
+    aes(label = str_to_upper(str_wrap(loc_name, width = 10))),
+    data = suburbs,
+    alpha = 0.5,
+    fill = "white",
+    linewidth = 0,
+    size = 2.25
+  ) +
+  # Control the colour scale showing waste volume
+  scale_fill_distiller(
+    palette = "Greens",
+    direction = 1,
+    labels = label_comma()
+  ) +
+  # Add labels
+  labs(fill = "volume of\ndumped waste,\ncubic metres") +
+  # Adjust the plot theme
+  theme(
+    # Give the legend a semi-transparent background
+    legend.background = element_rect(colour = NA, fill = rgb(1, 1, 1, 0.75)),
+    # Move legend to the right-hand side of the map
+    legend.justification = c(1, 0),
+    legend.margin = margin(6, 6, 6, 6),
+    legend.position = "inside",
+    legend.position.inside = c(0.98, 0.15)
+  )
+```
+````
+
+
+## Step 12: Render and check the report
+
+Save `yarra_waste_dumping.qmd` and render it using the **Preview** button at the top-right of the Positron editor. Rendering runs the code in order, so the report should work without relying on objects you previously created in the Console. The downloads and base map require an internet connection.
+
+PDF output also requires a LaTeX installation. If you have not already installed TinyTeX, run `quarto install tinytex` in the Positron Terminal (_not_ the R Console), then render again. See Quarto's [PDF installation instructions](https://quarto.org/docs/output-formats/pdf-basics.html#prerequisites).
+
+Open `yarra_waste_dumping.pdf` beside the Quarto file and compare it with the exercise checklist. Check that the figure references resolve, the legends are readable and the text answers each of the questions.

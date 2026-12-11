@@ -1,0 +1,296 @@
+---
+title: "Concentrations of illegal waste dumping in Yarra, Victoria, 2018"
+author: "Joe Bloggs"
+date: today
+format:
+  pdf:
+    fig-cap-location: top
+execute:
+  echo: false
+---
+
+
+```{r}
+#| label: load-packages
+#| output: false
+
+# Load packages ----
+pacman::p_load(gt, httr2, scales, sf, sfhotspot, tidyverse)
+```
+
+```{r}
+#| label: download-data
+#| output: false
+
+# Download incident data
+request("https://mpjashby.github.io/crimemappingdata/yarra_dumping.tab.gz") |>
+  req_perform(path = here::here("data/raw/yarra_dumping.tab.gz"))
+
+# Download boundaries
+request("https://mpjashby.github.io/crimemappingdata/yarra_suburbs.fgb") |>
+  req_perform(path = here::here("data/raw/yarra_suburbs.fgb"))
+```
+
+```{r}
+#| label: load-data
+#| output: false
+
+## Incidents of illegal waste dumping ----
+waste <- here::here("data/raw/yarra_dumping.tab.gz") |>
+  # Read data (this function can handle gzipped files directly)
+  read_tsv() |>
+  # Convert names to snake case
+  janitor::clean_names() |>
+  # Both datasets contain a column with the suburb name, but these are title
+  # case in the `waste` object and uppercase in the `suburbs` object so we
+  # harmonise these to title case
+  mutate(suburb = str_to_title(suburb))
+
+## Boundaries of suburbs in the state of Victoria ----
+suburbs <- here::here("data/raw/yarra_suburbs.fgb") |>
+  # Read data
+  read_sf() |>
+  # Convert names to snake case
+  janitor::clean_names() |>
+  # Update the `loc_name` column to title case so it matches the `suburb` column
+  mutate(loc_name = str_to_title(loc_name)) |>
+  # Transform to projected CRS
+  st_transform("EPSG:7855")
+```
+
+
+```{r}
+#| label: wrangle-data
+#| output: false
+
+# Create dataset of total volume of waste dumped in each suburb
+waste_volume <- waste |>
+  summarise(volume = sum(volume_m3, na.rm = TRUE), .by = suburb) |>
+  # Add suburb boundaries
+  left_join(suburbs, by = join_by(suburb == loc_name)) |>
+  # Convert to an SF object (no arguments needed because R can extract the
+  # necessary information from the existing `geometry` column in the data)
+  st_as_sf()
+
+# Create dataset of volume of waste of each type dumped in each suburb
+waste_volume_type <- waste |>
+  # Count the total volume of waste of each type dumped in each suburb
+  summarise(
+    volume = sum(volume_m3, na.rm = TRUE),
+    .by = c(suburb, waste_type)
+  ) |>
+  # Some suburbs might have zero volume for some types of waste. These will be
+  # missing from the summarised data, so we add them back in with `complete()`.
+  complete(suburb, waste_type, fill = list(volume = 0)) |>
+  # Join boundaries
+  left_join(suburbs, by = join_by(suburb == loc_name)) |>
+  # Convert to an SF object (no arguments needed because R can extract the
+  # necessary information from the existing `geometry` column in the data)
+  st_as_sf()
+```
+
+
+This report identifies the parts of the City of Yarra that had the highest volume of illegal waste dumping in 2018. Incidents are recorded by the city authorities if the incidents are reported to them by other agencies or directly by members of the public. It is likely that the number of recorded incidents underestimates the actual number of incidents that occur, since not all land owners will report to the City authorities and some dumping may occur on land without a clear owner or manager who might report it.
+
+In 2018 there were `r comma(nrow(waste))` incidents of illegal dumping of waste in Yarra, with `r comma(sum(pull(waste_volume, "volume")))` cubic metres of waste being reported as dumped. The typical incident involved only a small quantity of waste, with half of reported incidents involving `r median(pull(waste, volume_m3))` cubic metre of waste or less and no incidents involving more than `r number(max(pull(waste, volume_m3)))` cubic metres of waste.
+
+
+```{r}
+#| label: top-suburbs
+#| output: false
+
+top_suburbs <- waste_volume |>
+  mutate(
+    # Calculate the proportion of waste dumped in each suburb
+    prop = volume / sum(volume),
+    # Construct a suitable label for each suburb
+    label = str_glue("{suburb} ({percent(prop, accuracy = 1)})")
+  ) |>
+  # Keep only the three suburbs with the highest volume of dumped waste
+  slice_max(order_by = volume, n = 3)
+```
+
+
+
+@fig-suburb-map shows the overall volume of illegal waste dumped in each suburb of Yarra in 2018. The `r nrow(top_suburbs)` suburbs with the highest volume of illegal waste dumping (out of the `r nrow(waste_volume)` suburbs in the city) accounted for `r percent(sum(pull(top_suburbs, prop)), accuracy = 1)` of all reported illegal dumping in Yarra. Those suburbs were `r pull(top_suburbs, label)`. It is not possible with the available data to identify where within each suburb dumping incidents were most concentrated. Further analysis would be necessary to identify the streets or open spaces with most incidents. 
+
+
+```{r}
+#| label: fig-suburb-map
+#| fig-cap: "Volume of illegal waste dumped in Yarra suburbs, 2018"
+#| fig-asp: 1
+#| out-width: "100%"
+
+hotspot_map(
+  waste_volume,
+  aes(fill = volume),
+  basemap_type = "cartolight",
+  caption = "Data from City of Yarra and Geoscape Australia"
+) +
+  # Add suburb labels
+  geom_sf_label(
+    aes(label = str_wrap(loc_name, width = 10)),
+    data = suburbs,
+    alpha = 0.5,
+    fill = "white",
+    linewidth = 0,
+    size = 2.25
+  ) +
+  # Control scale showing number of incidents
+  scale_fill_distiller(
+    palette = "Greens",
+    direction = 1,
+    labels = label_comma()
+  ) +
+  # Add labels
+  labs(fill = "volume of\ndumped waste,\ncubic metres") +
+  theme(
+    # Give the legend a semi-transparent background
+    legend.background = element_rect(colour = NA, fill = rgb(1, 1, 1, 0.75)),
+    # Move legend to the right-hand side of the map
+    legend.justification = c(1, 0),
+    legend.margin = margin(6, 6, 6, 6),
+    legend.position = "inside",
+    legend.position.inside = c(0.98, 0.15)
+  )
+```
+
+
+```{r}
+#| label: waste-type-total
+#| output: false
+
+waste_type_totals <- waste |>
+  # Calculate total volume of waste of each type
+  summarise(volume = sum(volume_m3, na.rm = TRUE), .by = waste_type) |>
+  mutate(
+    # Calculate proportion of waste that was of each type
+    prop = volume / sum(volume),
+    # Construct text showing each type and proportion
+    label = str_glue(
+      "{str_to_lower(waste_type)} ({percent(prop, accuracy = 0.1)})"
+    )
+  ) |>
+  # Arrange types in descending order of proportion of total waste volume
+  arrange(desc(prop))
+```
+
+
+Dumped waste was categorised into several types. @fig-types shows the volume of illegal waste of each type dumped in Yarra in 2018. The most common types of waste to be dumped were `r pull(waste_type_totals, label)`.
+
+
+```{r}
+#| label: fig-types
+#| fig-cap: "Volume of illegal waste of different types dumped in Yarra suburbs, 2018"
+#| fig-asp: 0.5
+
+waste_type_totals |>
+  mutate(waste_type = fct_reorder(waste_type, prop)) |>
+  ggplot() +
+  aes(x = volume, y = waste_type, label = percent(prop, accuracy = 0.1)) +
+  geom_col(fill = "darkgreen") +
+  geom_text(hjust = 0, size = 2.5) +
+  scale_x_continuous(labels = label_comma(), expand = expansion(c(0, 0.15))) +
+  labs(
+    subtitle = "percentages show percentage of total volume of dumped waste",
+    x = "volume of dumped waste, cubic metres",
+    y = NULL,
+    caption = "Data from City of Yarra and Geoscape Australia"
+  ) +
+  theme_minimal() +
+  theme(
+    # Remove grid lines on y-axis
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank(),
+    # Move subtitle left
+    plot.title.position = "plot"
+  )
+```
+
+
+
+Where dumped waste was likely to be found varied by waste type. @fig-gen-waste shows that general waste was most likely to be dumped in the suburbs of Richmond and Fitzroy, while @fig-furniture was particularly likely to be dumped in the Abbotsford suburb.
+
+
+```{r}
+#| label: fig-gen-waste
+#| fig-cap: "Volume of illegal general waste dumped in Yarra suburbs, 2018"
+#| fig-asp: 1
+#| out-width: "100%"
+
+waste_volume_type |>
+  filter(waste_type == "General waste") |>
+  hotspot_map(
+    aes(fill = volume),
+    basemap_type = "cartolight",
+    caption = "Data from City of Yarra and Geoscape Australia"
+  ) +
+  # Add suburb labels
+  geom_sf_label(
+    aes(label = str_to_upper(str_wrap(loc_name, width = 10))),
+    data = suburbs,
+    alpha = 0.5,
+    fill = "white",
+    linewidth = 0,
+    size = 2.25
+  ) +
+  # Control scale showing number of incidents
+  scale_fill_distiller(
+    palette = "Greens",
+    direction = 1,
+    labels = label_comma()
+  ) +
+  # Add labels
+  labs(fill = "volume of\ndumped waste,\ncubic metres") +
+  theme(
+    # Give the legend a semi-transparent background
+    legend.background = element_rect(colour = NA, fill = rgb(1, 1, 1, 0.75)),
+    # Move legend to the right-hand side of the map
+    legend.justification = c(1, 0),
+    legend.margin = margin(6, 6, 6, 6),
+    legend.position = "inside",
+    legend.position.inside = c(0.98, 0.15)
+  )
+```
+
+
+```{r}
+#| label: fig-furniture
+#| fig-cap: "Volume of furniture waste dumped in Yarra suburbs, 2018"
+#| fig-asp: 1
+#| out-width: "100%"
+
+waste_volume_type |>
+  filter(waste_type == "Furniture") |>
+  hotspot_map(
+    aes(fill = volume),
+    basemap_type = "cartolight",
+    caption = "Data from City of Yarra and Geoscape Australia"
+  ) +
+  # Add suburb labels
+  geom_sf_label(
+    aes(label = str_to_upper(str_wrap(loc_name, width = 10))),
+    data = suburbs,
+    alpha = 0.5,
+    fill = "white",
+    linewidth = 0,
+    size = 2.25
+  ) +
+  # Control scale showing number of incidents
+  scale_fill_distiller(
+    palette = "Greens",
+    direction = 1,
+    labels = label_comma()
+  ) +
+  # Add labels
+  labs(fill = "volume of\ndumped waste,\ncubic metres") +
+  theme(
+    # Give the legend a semi-transparent background
+    legend.background = element_rect(colour = NA, fill = rgb(1, 1, 1, 0.75)),
+    # Move legend to the right-hand side of the map
+    legend.justification = c(1, 0),
+    legend.margin = margin(6, 6, 6, 6),
+    legend.position = "inside",
+    legend.position.inside = c(0.98, 0.15)
+  )
+```
