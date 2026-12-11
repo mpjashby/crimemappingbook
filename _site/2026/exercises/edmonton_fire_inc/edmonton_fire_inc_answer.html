@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Fire-service incidents in Edmonton, 2024: specimen answer – Crime mapping exercises</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-20bd82f4880075fe085cc37adbe12e52.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="canonical" href="https://books.lesscrime.info/learncrimemapping/2026/exercises/edmonton_fire_inc/edmonton_fire_inc_answer.html">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Crime mapping exercises</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Exercises</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://books.lesscrime.info/learncrimemapping/2026/"> 
+<span class="menu-text">Textbook</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-finished-report" id="toc-the-finished-report" class="nav-link active" data-scroll-target="#the-finished-report">The finished report</a></li>
+  <li><a href="#step-1-the-yaml-header" id="toc-step-1-the-yaml-header" class="nav-link" data-scroll-target="#step-1-the-yaml-header">Step 1: The YAML header</a></li>
+  <li><a href="#step-2-load-packages" id="toc-step-2-load-packages" class="nav-link" data-scroll-target="#step-2-load-packages">Step 2: Load packages</a></li>
+  <li><a href="#step-3-download-the-original-data" id="toc-step-3-download-the-original-data" class="nav-link" data-scroll-target="#step-3-download-the-original-data">Step 3: Download the original data</a></li>
+  <li><a href="#step-4-load-and-prepare-the-data" id="toc-step-4-load-and-prepare-the-data" class="nav-link" data-scroll-target="#step-4-load-and-prepare-the-data">Step 4: Load and prepare the data</a></li>
+  <li><a href="#step-5-count-incidents-of-each-type" id="toc-step-5-count-incidents-of-each-type" class="nav-link" data-scroll-target="#step-5-count-incidents-of-each-type">Step 5: Count incidents of each type</a></li>
+  <li><a href="#step-6-chart-the-incident-types" id="toc-step-6-chart-the-incident-types" class="nav-link" data-scroll-target="#step-6-chart-the-incident-types">Step 6: Chart the incident types</a></li>
+  <li><a href="#step-7-find-hotspots-across-the-city-and-in-the-central-districts" id="toc-step-7-find-hotspots-across-the-city-and-in-the-central-districts" class="nav-link" data-scroll-target="#step-7-find-hotspots-across-the-city-and-in-the-central-districts">Step 7: Find hotspots across the city and in the central districts</a></li>
+  <li><a href="#step-8-map-fires-across-edmonton" id="toc-step-8-map-fires-across-edmonton" class="nav-link" data-scroll-target="#step-8-map-fires-across-edmonton">Step 8: Map fires across Edmonton</a></li>
+  <li><a href="#step-9-map-non-fire-incidents-across-edmonton" id="toc-step-9-map-non-fire-incidents-across-edmonton" class="nav-link" data-scroll-target="#step-9-map-non-fire-incidents-across-edmonton">Step 9: Map non-fire incidents across Edmonton</a></li>
+  <li><a href="#step-10-map-fires-in-the-central-district" id="toc-step-10-map-fires-in-the-central-district" class="nav-link" data-scroll-target="#step-10-map-fires-in-the-central-district">Step 10: Map fires in the Central district</a></li>
+  <li><a href="#step-11-map-non-fire-incidents-in-central-and-surrounding-districts" id="toc-step-11-map-non-fire-incidents-in-central-and-surrounding-districts" class="nav-link" data-scroll-target="#step-11-map-non-fire-incidents-in-central-and-surrounding-districts">Step 11: Map non-fire incidents in Central and surrounding districts</a></li>
+  <li><a href="#step-12-tabulate-incidents-by-district" id="toc-step-12-tabulate-incidents-by-district" class="nav-link" data-scroll-target="#step-12-tabulate-incidents-by-district">Step 12: Tabulate incidents by district</a></li>
+  <li><a href="#step-13-render-and-check-the-report" id="toc-step-13-render-and-check-the-report" class="nav-link" data-scroll-target="#step-13-render-and-check-the-report">Step 13: Render and check the report</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Fire-service incidents in Edmonton, 2024: specimen answer</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../edmonton_fire_inc/index.html">Return to the exercise</a>.</p>
+<p>This document walks through a specimen answer to this exercise. Read each code section and its numbered explanations below. Select the number at the start of each explanation to highlight the line of code that explanation relates to.</p>
+<p>In R, like in many programming languages, there is usually more than one way to complete a task. This code shows one way to complete this exercise. There are other ways to organise this code that are equally good and achieve the same result, but the code below tries to balance making the code efficient with making it easy to read. If your code is different from the code here, read through the notes below the answer and use those to decide whether you prefer your own approach or the specimen answer below. You can also use the notes to improve your own code.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="The specimen answer expects your computer to be set up as outlined in the book.">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>The specimen answer expects your computer to be set up as outlined in the book.
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The online textbook sets out how to <a href="https://books.lesscrime.info/learncrimemapping/setup.html">install the software you need for crime mapping with R</a> and <a href="https://books.lesscrime.info/learncrimemapping/2026/01_getting_started/">set up your computer to store files in particular places</a>. The specimen answer below assumes that you have followed those instructions and that your computer is set up as described in the book. If you have not done so, the code in the specimen answer may not run correctly.</p>
+</div>
+</div>
+<section id="the-finished-report" class="level2">
+<h2 class="anchored" data-anchor-id="the-finished-report">The finished report</h2>
+<p><a href="edmonton_fire_inc.html">Read the finished specimen report (HTML)</a>.</p>
+<p><a href="edmonton_fire_inc.qmd" download="edmonton_fire_inc.qmd">Download the complete Quarto specimen</a>.</p>
+<p>Save the Quarto file as <code>edmonton_fire_inc.qmd</code> in your <code>crime_mapping</code> workspace. Make sure that the workspace contains a <code>data/raw</code> folder before rendering it. The file contains all the code and report text; the code blocks below explain the code, with numbered explanations added.</p>
+</section>
+<section id="step-1-the-yaml-header" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-the-yaml-header">Step 1: The YAML header</h2>
+<p>The first part of a Quarto document is the header, written in a format called YAML. This specifies a variety of document settings.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span><span class="kw">:</span><span class="at"> </span><span class="st">"Fire-service incidents in Edmonton, 2024"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">author</span><span class="kw">:</span><span class="at"> </span><span class="st">"Joe Bloggs"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">date</span><span class="kw">:</span><span class="at"> today </span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">format</span><span class="kw">:</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">html</span><span class="kw">:</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">embed-resources</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cap-location</span><span class="kw">:</span><span class="at"> top</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">execute</span><span class="kw">:</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">echo</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The header for this document is very similar to the headers explained in previous exercises, so for details of this code see the <a href="../japan_prefecture_violence2/japan_prefecture_violence2_answer.html#step-1-the-yaml-header">explanation of the specimen answer for the Japan violence exercise</a>.</p>
+</section>
+<section id="step-2-load-packages" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-load-packages">Step 2: Load packages</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-2-1"><a href="#annotated-cell-2-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-2-2" class="code-annotation-target"><a href="#annotated-cell-2-2" aria-hidden="true" tabindex="-1"></a>#| label: load-packages</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-2-3" class="code-annotation-target"><a href="#annotated-cell-2-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-2-4"><a href="#annotated-cell-2-4" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-2-5" class="code-annotation-target"><a href="#annotated-cell-2-5" aria-hidden="true" tabindex="-1"></a>pacman::p_load(gt, here, httr2, scales, sf, sfhotspot, tidyverse)</span>
+<span id="annotated-cell-2-6"><a href="#annotated-cell-2-6" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="2" data-code-annotation="1">Name this chunk <code>load-packages</code>. At the start of a code chunk, lines beginning with <code>#|</code> specify options for Quarto. The chunk label appears in error messages, making it easier to find the relevant code.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="3" data-code-annotation="2">Set <code>output: false</code> so that ordinary output from loading the packages is hidden in the finished report. Messages and warnings have separate options.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="5" data-code-annotation="3">Use <code>pacman::p_load()</code> to load the packages for this report. <strong><a href="https://gt.rstudio.com/">gt</a></strong> formats the table, <strong><a href="https://here.r-lib.org/">here</a></strong> locates files in our workspace, <strong><a href="https://httr2.r-lib.org">httr2</a></strong> downloads them and <strong><a href="https://scales.r-lib.org/">scales</a></strong> formats numbers. <strong><a href="https://r-spatial.github.io/sf/">sf</a></strong> handles spatial data, <strong><a href="https://pkgs.lesscrime.info/sfhotspot/">sfhotspot</a></strong> finds and maps hotspots, and <strong><a href="https://tidyverse.tidyverse.org">tidyverse</a></strong> provides the functions we use to wrangle the records and draw the chart. See <a href="https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-loading-packages">Loading packages</a>.</span>
+</dd>
+</dl>
+</section>
+<section id="step-3-download-the-original-data" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-download-the-original-data">Step 3: Download the original data</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-3-1"><a href="#annotated-cell-3-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-3-2"><a href="#annotated-cell-3-2" aria-hidden="true" tabindex="-1"></a>#| label: download-data</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-3-3" class="code-annotation-target"><a href="#annotated-cell-3-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-3-4"><a href="#annotated-cell-3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-3-5"><a href="#annotated-cell-3-5" aria-hidden="true" tabindex="-1"></a># Download Edmonton fire-service calls data</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-3-6" class="code-annotation-target"><a href="#annotated-cell-3-6" aria-hidden="true" tabindex="-1"></a>request("https://mpjashby.github.io/crimemappingdata/edmonton_fire_inc.xlsx") |&gt;</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-3-7" class="code-annotation-target"><a href="#annotated-cell-3-7" aria-hidden="true" tabindex="-1"></a>  req_perform(path = here("data/raw/edmonton_fire_inc.xlsx"))</span>
+<span id="annotated-cell-3-8"><a href="#annotated-cell-3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-3-9"><a href="#annotated-cell-3-9" aria-hidden="true" tabindex="-1"></a># Download Edmonton neighbourhood boundaries</span>
+<span id="annotated-cell-3-10"><a href="#annotated-cell-3-10" aria-hidden="true" tabindex="-1"></a>request("https://mpjashby.github.io/crimemappingdata/edmonton_nbhds.zip") |&gt;</span>
+<span id="annotated-cell-3-11"><a href="#annotated-cell-3-11" aria-hidden="true" tabindex="-1"></a>  req_perform(path = here("data/raw/edmonton_nbhds.zip"))</span>
+<span id="annotated-cell-3-12"><a href="#annotated-cell-3-12" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-3" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="3" data-code-annotation="4">Hide any output produced by this code chunk, e.g.&nbsp;status messages produced by <code>req_perform()</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="6" data-code-annotation="5"><code>request()</code> specifies the URL of the file to download. The pipe operator (<code>|&gt;</code>) passes that request to the next function. See <a href="https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-load-data">Downloading and loading data</a> and <a href="https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-pipe-operator">Stringing functions together</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="7" data-code-annotation="6"><code>req_perform()</code> performs the download that was set up by <code>request()</code>. <code>here()</code> specifies where the original file should be saved, relative to the <code>crime_mapping</code> workspace. See <a href="https://books.lesscrime.info/learncrimemapping/2026/01_getting_started/index.html#sec-create-project">Keeping your files organised</a>.</span>
+</dd>
+</dl>
+</section>
+<section id="step-4-load-and-prepare-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-load-and-prepare-the-data">Step 4: Load and prepare the data</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-4-1"><a href="#annotated-cell-4-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-4-2"><a href="#annotated-cell-4-2" aria-hidden="true" tabindex="-1"></a>#| label: load-data</span>
+<span id="annotated-cell-4-3"><a href="#annotated-cell-4-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-4-4"><a href="#annotated-cell-4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-4-5"><a href="#annotated-cell-4-5" aria-hidden="true" tabindex="-1"></a># CO-ORDINATE REFERENCE SYSTEM</span>
+<span id="annotated-cell-4-6"><a href="#annotated-cell-4-6" aria-hidden="true" tabindex="-1"></a># All spatial datasets will be transformed to use EPSG:3780 which is appropriate</span>
+<span id="annotated-cell-4-7"><a href="#annotated-cell-4-7" aria-hidden="true" tabindex="-1"></a># for Alberta and uses metres as its unit of measurement</span>
+<span id="annotated-cell-4-8"><a href="#annotated-cell-4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-4-9"><a href="#annotated-cell-4-9" aria-hidden="true" tabindex="-1"></a># Load neighbourhood boundaries ----</span>
+<span id="annotated-cell-4-10"><a href="#annotated-cell-4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-4-11"><a href="#annotated-cell-4-11" aria-hidden="true" tabindex="-1"></a># Unzip neighbourhood boundary files into a named directory</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-4-12" class="code-annotation-target"><a href="#annotated-cell-4-12" aria-hidden="true" tabindex="-1"></a>nbhd_dir &lt;- here("data", "processed", "edmonton_nbhds")</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-4-13" class="code-annotation-target"><a href="#annotated-cell-4-13" aria-hidden="true" tabindex="-1"></a>unzip(here("data/raw/edmonton_nbhds.zip"), exdir = nbhd_dir)</span>
+<span id="annotated-cell-4-14"><a href="#annotated-cell-4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-4-15"><a href="#annotated-cell-4-15" aria-hidden="true" tabindex="-1"></a># Load neighbourhood boundaries</span>
+<span id="annotated-cell-4-16"><a href="#annotated-cell-4-16" aria-hidden="true" tabindex="-1"></a># Note: run `dir(nbhd_dir)` in the R Console to find the name of the shapefile</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-4-17" class="code-annotation-target"><a href="#annotated-cell-4-17" aria-hidden="true" tabindex="-1"></a>nbhds &lt;- here(nbhd_dir, "edmonton_nbhds.shp") |&gt;</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-4-18" class="code-annotation-target"><a href="#annotated-cell-4-18" aria-hidden="true" tabindex="-1"></a>  read_sf() |&gt;</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-4-19" class="code-annotation-target"><a href="#annotated-cell-4-19" aria-hidden="true" tabindex="-1"></a>  janitor::clean_names() |&gt;</span>
+<span id="annotated-cell-4-20"><a href="#annotated-cell-4-20" aria-hidden="true" tabindex="-1"></a>  # Convert the neighbourhood names so they aren't all uppercase</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="12" onclick="event.preventDefault();">12</a><span id="annotated-cell-4-21" class="code-annotation-target"><a href="#annotated-cell-4-21" aria-hidden="true" tabindex="-1"></a>  mutate(name = str_to_title(name))</span>
+<span id="annotated-cell-4-22"><a href="#annotated-cell-4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-4-23"><a href="#annotated-cell-4-23" aria-hidden="true" tabindex="-1"></a># Load incidents ----</span>
+<span id="annotated-cell-4-24"><a href="#annotated-cell-4-24" aria-hidden="true" tabindex="-1"></a>incidents &lt;- here("data/raw/edmonton_fire_inc.xlsx") |&gt;</span>
+<span id="annotated-cell-4-25"><a href="#annotated-cell-4-25" aria-hidden="true" tabindex="-1"></a>  readxl::read_excel() |&gt;</span>
+<span id="annotated-cell-4-26"><a href="#annotated-cell-4-26" aria-hidden="true" tabindex="-1"></a>  janitor::clean_names() |&gt;</span>
+<span id="annotated-cell-4-27"><a href="#annotated-cell-4-27" aria-hidden="true" tabindex="-1"></a>  # Remove rows with missing co-ordinates</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="13" onclick="event.preventDefault();">13</a><span id="annotated-cell-4-28" class="code-annotation-target"><a href="#annotated-cell-4-28" aria-hidden="true" tabindex="-1"></a>  drop_na(longitude, latitude) |&gt;</span>
+<span id="annotated-cell-4-29"><a href="#annotated-cell-4-29" aria-hidden="true" tabindex="-1"></a>  # Convert to SF object</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="14" onclick="event.preventDefault();">14</a><span id="annotated-cell-4-30" class="code-annotation-target"><a href="#annotated-cell-4-30" aria-hidden="true" tabindex="-1"></a>  st_as_sf(coords = c("longitude", "latitude"), crs = "EPSG:4326") |&gt;</span>
+<span id="annotated-cell-4-31"><a href="#annotated-cell-4-31" aria-hidden="true" tabindex="-1"></a>  # Transform to local projected CRS</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="15" onclick="event.preventDefault();">15</a><span id="annotated-cell-4-32" class="code-annotation-target"><a href="#annotated-cell-4-32" aria-hidden="true" tabindex="-1"></a>  st_transform("EPSG:3780") |&gt;</span>
+<span id="annotated-cell-4-33"><a href="#annotated-cell-4-33" aria-hidden="true" tabindex="-1"></a>  # A small number of incidents occurred outside the city, so remove them</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="16" onclick="event.preventDefault();">16</a><span id="annotated-cell-4-34" class="code-annotation-target"><a href="#annotated-cell-4-34" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(nbhds) |&gt;</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="17" onclick="event.preventDefault();">17</a><span id="annotated-cell-4-35" class="code-annotation-target"><a href="#annotated-cell-4-35" aria-hidden="true" tabindex="-1"></a>  # Categorise incident types into fire and non-fire incidents</span>
+<span id="annotated-cell-4-36"><a href="#annotated-cell-4-36" aria-hidden="true" tabindex="-1"></a>  mutate(</span>
+<span id="annotated-cell-4-37"><a href="#annotated-cell-4-37" aria-hidden="true" tabindex="-1"></a>    fire = recode_values(</span>
+<span id="annotated-cell-4-38"><a href="#annotated-cell-4-38" aria-hidden="true" tabindex="-1"></a>      event_description,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="18" onclick="event.preventDefault();">18</a><span id="annotated-cell-4-39" class="code-annotation-target"><a href="#annotated-cell-4-39" aria-hidden="true" tabindex="-1"></a>      c("indoor fire", "outside fire", "vehicle fire") ~ "fire",</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="19" onclick="event.preventDefault();">19</a><span id="annotated-cell-4-40" class="code-annotation-target"><a href="#annotated-cell-4-40" aria-hidden="true" tabindex="-1"></a>      default = "non-fire"</span>
+<span id="annotated-cell-4-41"><a href="#annotated-cell-4-41" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="annotated-cell-4-42"><a href="#annotated-cell-4-42" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="annotated-cell-4-43"><a href="#annotated-cell-4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-4-44"><a href="#annotated-cell-4-44" aria-hidden="true" tabindex="-1"></a># Create district boundaries object ---</span>
+<span id="annotated-cell-4-45"><a href="#annotated-cell-4-45" aria-hidden="true" tabindex="-1"></a># Create polygons for each district in the city, which we can do by combining</span>
+<span id="annotated-cell-4-46"><a href="#annotated-cell-4-46" aria-hidden="true" tabindex="-1"></a># the neighbourhood boundaries. We will show the district boundaries on the maps</span>
+<span id="annotated-cell-4-47"><a href="#annotated-cell-4-47" aria-hidden="true" tabindex="-1"></a># to help people orient themselves, since the audience for this report is</span>
+<span id="annotated-cell-4-48"><a href="#annotated-cell-4-48" aria-hidden="true" tabindex="-1"></a># probably familiar with the district boundaries.</span>
+<span id="annotated-cell-4-49"><a href="#annotated-cell-4-49" aria-hidden="true" tabindex="-1"></a>districts &lt;- nbhds |&gt;</span>
+<span id="annotated-cell-4-50"><a href="#annotated-cell-4-50" aria-hidden="true" tabindex="-1"></a>  # Combine the boundaries of all the neighbourhoods in each district into a</span>
+<span id="annotated-cell-4-51"><a href="#annotated-cell-4-51" aria-hidden="true" tabindex="-1"></a>  # single polygon representing the district boundary</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="20" onclick="event.preventDefault();">20</a><span id="annotated-cell-4-52" class="code-annotation-target"><a href="#annotated-cell-4-52" aria-hidden="true" tabindex="-1"></a>  summarise(across(geometry, st_union), .by = district)</span>
+<span id="annotated-cell-4-53"><a href="#annotated-cell-4-53" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-4" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="12" data-code-annotation="7">The boundary dataset is stored in a shapefile, which we need to unzip before we can use it. Start by specifying the name of the folder where we will extract the files. See <a href="https://books.lesscrime.info/learncrimemapping/2026/12_place_data/index.html#sec-place-shapefiles">Shapefiles</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="13" data-code-annotation="8">Extract the zipped shapefile into that folder.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="17" data-code-annotation="9">Build the path to <code>edmonton_nbhds.shp</code> inside the extracted folder. We can use <code>dir(nbhd_dir)</code> in the Console to check the name of the shapefile.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="18" data-code-annotation="10">Read the boundary file as an SF object. See <a href="https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-reading-spatial-data">Reading spatial data</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="19" data-code-annotation="11">Convert the column names to snake case so they are easier to work with. See <a href="https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-cleaning-column-names">Cleaning column names</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="21" data-code-annotation="12">Convert neighbourhood names to title case so that labels are easier to read. See <a href="https://books.lesscrime.info/learncrimemapping/2026/10_messy_data/index.html#sec-tidying-cell-content">Tidying the content of cells</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="13">13</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="28" data-code-annotation="13">Remove the small number of incidents with missing longitude or latitude because we need both coordinates to locate a point. See <a href="https://books.lesscrime.info/learncrimemapping/2026/10_messy_data/index.html#sec-messy-data-missing-values">Missing values</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="14">14</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="30" data-code-annotation="14">Use longitude and latitude, in that order, to create points. EPSG:4326 describes the coordinates as supplied. See <a href="https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-your-second-crime-map-converting-our-data-to-an-sf-object">Converting data to an SF object</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="15">15</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="32" data-code-annotation="15">Transform the incident points to EPSG:3780, a projected coordinate reference system that uses metres. This lets us specify distances such as the hotspot grid cell size in metres. See <a href="https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-your-first-crime-map-transforming-the-coordinate-reference-system">Transforming the coordinate reference system</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="16">16</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="34" data-code-annotation="16">A few of the original records locate incidents outside the city, so we can remove these here. See <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-clipping-map-layers">Clipping map layers</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="17">17</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="35" data-code-annotation="17">Use <code>mutate()</code> to add a column to the incident records. We will use it to select fires and non-fire incidents separately. See <a href="https://books.lesscrime.info/learncrimemapping/2026/10_messy_data/index.html#sec-messy-data-recoding-categorical-variables">Recoding categorical variables</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="18">18</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="39" data-code-annotation="18">Give indoor, outside and vehicle fires the same value, <code>"fire"</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="19">19</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="40" data-code-annotation="19">Give every remaining description the value <code>"non-fire"</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="20">20</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="52" data-code-annotation="20">Combine the neighbourhood geometries within each district. The internal neighbourhood boundaries disappear, leaving one geometry per district. See <a href="https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-summarise">Summarising rows</a>.</span>
+</dd>
+</dl>
+<p>In the report text, introduce the data and explain how the way incidents are recorded might affect the findings. For example:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>This report has been prepared for Edmonton Fire Rescue Services (EFRS) to identify hotspot locations for non-medical incidents requiring fire service attendance in the city of Edmonton during the calendar year 2024. This report is based on the <span class="co">[</span><span class="ot">EFRS Fire Response dataset</span><span class="co">](https://data.edmonton.ca/d/7hsn-idqi)</span>. The information in this dataset is recorded by EFRS staff while co-ordinating the response to each incident. The large volume of incidents and rapid pace of operations in a fire control room mean it is likely the data will contain some errors, but it is not possible to quantify these or assess how they might affect the conclusions drawn in this report. However, it is likely the majority of recording errors are effectively random, and so are unlikely to bias this analysis towards a particular conclusion.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-5-count-incidents-of-each-type" class="level2">
+<h2 class="anchored" data-anchor-id="step-5-count-incidents-of-each-type">Step 5: Count incidents of each type</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-6"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-6-1"><a href="#annotated-cell-6-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-6-2"><a href="#annotated-cell-6-2" aria-hidden="true" tabindex="-1"></a>#| label: incident-type-count</span>
+<span id="annotated-cell-6-3"><a href="#annotated-cell-6-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-6-4"><a href="#annotated-cell-6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-6-5"><a href="#annotated-cell-6-5" aria-hidden="true" tabindex="-1"></a># Count incidents of each type</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="21" onclick="event.preventDefault();">21</a><span id="annotated-cell-6-6" class="code-annotation-target"><a href="#annotated-cell-6-6" aria-hidden="true" tabindex="-1"></a>incident_type_count &lt;- incidents |&gt;</span>
+<span id="annotated-cell-6-7"><a href="#annotated-cell-6-7" aria-hidden="true" tabindex="-1"></a>  # Remove geometry column since it makes `count()` slow</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="22" onclick="event.preventDefault();">22</a><span id="annotated-cell-6-8" class="code-annotation-target"><a href="#annotated-cell-6-8" aria-hidden="true" tabindex="-1"></a>  st_drop_geometry() |&gt;</span>
+<span id="annotated-cell-6-9"><a href="#annotated-cell-6-9" aria-hidden="true" tabindex="-1"></a>  # Count incidents</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="23" onclick="event.preventDefault();">23</a><span id="annotated-cell-6-10" class="code-annotation-target"><a href="#annotated-cell-6-10" aria-hidden="true" tabindex="-1"></a>  count(fire, event_description) |&gt;</span>
+<span id="annotated-cell-6-11"><a href="#annotated-cell-6-11" aria-hidden="true" tabindex="-1"></a>  # Calculate proportion of incidents of each type</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="24" onclick="event.preventDefault();">24</a><span id="annotated-cell-6-12" class="code-annotation-target"><a href="#annotated-cell-6-12" aria-hidden="true" tabindex="-1"></a>  mutate(prop = n / sum(n))</span>
+<span id="annotated-cell-6-13"><a href="#annotated-cell-6-13" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-6" data-target-annotation="21">21</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="6" data-code-annotation="21">Start with the incidents inside Edmonton to create a summary of incident types.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="22">22</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="8" data-code-annotation="22">Remove the geometry now that we only need the attributes. This makes counting faster.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="23">23</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="10" data-code-annotation="23">Count the rows for each combination of fire category and incident description. The count is stored in a new column called <code>n</code>. See <a href="https://books.lesscrime.info/learncrimemapping/2026/04_transforming_data/index.html#sec-transforming-data-counting-rows">Counting rows</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="24">24</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="12" data-code-annotation="24">Divide each count by the total number of incidents to find the proportion of all incidents in each category.</span>
+</dd>
+</dl>
+<p>In the report text, refer readers to the results and explain what they show.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-label="1"></a>@fig-fire-types shows the number of incidents of each type that were recorded as occurring in Edmonton in 2024. The majority of incidents (<span class="in">`r percent(sum(pull(filter(incident_type_count, fire == "non-fire"), prop)))`</span>) were not fires, but rather other types of incidents such as automatic fire alarms, motor vehicle collisions or other calls. The largest category of incidents was automatic fire alarms, which made up <span class="in">`r percent(pull(filter(incident_type_count, event_description == "alarms"), prop))`</span> of all incidents. The second largest category was outdoor fires, which made up <span class="in">`r percent(pull(filter(incident_type_count, event_description == "outside fire"), prop))`</span> of all incidents.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This report text includes several inline R expressions, which Quarto runs when the report is rendered. These expressions should be read from the inside out. For example, the inline code <code>r percent(sum(pull(filter(incident_type_count, fire == "non-fire"), prop)))</code> takes the <code>incident_type_count</code> object, filters it to keep only the rows where the <code>fire</code> column has the value <code>"non-fire"</code>, extracts the <code>prop</code> column from those rows, sums the proportions and formats the result as a percentage. The result is inserted into the report text in place of the inline code. See <a href="https://books.lesscrime.info/learncrimemapping/2026/11_writing_reports/index.html#sec-writing-reports-r-code-in-quarto">Inline R expressions</a>.</p>
+</section>
+<section id="step-6-chart-the-incident-types" class="level2">
+<h2 class="anchored" data-anchor-id="step-6-chart-the-incident-types">Step 6: Chart the incident types</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-8"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-8-1"><a href="#annotated-cell-8-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="25" onclick="event.preventDefault();">25</a><span id="annotated-cell-8-2" class="code-annotation-target"><a href="#annotated-cell-8-2" aria-hidden="true" tabindex="-1"></a>#| label: fig-fire-types</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="26" onclick="event.preventDefault();">26</a><span id="annotated-cell-8-3" class="code-annotation-target"><a href="#annotated-cell-8-3" aria-hidden="true" tabindex="-1"></a>#| fig-cap: "Number of incidents of each type in Edmonton, 2024"</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="27" onclick="event.preventDefault();">27</a><span id="annotated-cell-8-4" class="code-annotation-target"><a href="#annotated-cell-8-4" aria-hidden="true" tabindex="-1"></a>#| fig-asp: 0.5</span>
+<span id="annotated-cell-8-5"><a href="#annotated-cell-8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-8-6"><a href="#annotated-cell-8-6" aria-hidden="true" tabindex="-1"></a>incident_type_count |&gt;</span>
+<span id="annotated-cell-8-7"><a href="#annotated-cell-8-7" aria-hidden="true" tabindex="-1"></a>  # Reorder the incident types in order of frequency</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="28" onclick="event.preventDefault();">28</a><span id="annotated-cell-8-8" class="code-annotation-target"><a href="#annotated-cell-8-8" aria-hidden="true" tabindex="-1"></a>  mutate(event_description = fct_reorder(event_description, n)) |&gt;</span>
+<span id="annotated-cell-8-9"><a href="#annotated-cell-8-9" aria-hidden="true" tabindex="-1"></a>  # Initiate chart</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="29" onclick="event.preventDefault();">29</a><span id="annotated-cell-8-10" class="code-annotation-target"><a href="#annotated-cell-8-10" aria-hidden="true" tabindex="-1"></a>  ggplot() +</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="30" onclick="event.preventDefault();">30</a><span id="annotated-cell-8-11" class="code-annotation-target"><a href="#annotated-cell-8-11" aria-hidden="true" tabindex="-1"></a>  # Specify how columns in the data should be represented on the chart</span>
+<span id="annotated-cell-8-12"><a href="#annotated-cell-8-12" aria-hidden="true" tabindex="-1"></a>  aes(</span>
+<span id="annotated-cell-8-13"><a href="#annotated-cell-8-13" aria-hidden="true" tabindex="-1"></a>    x = n,</span>
+<span id="annotated-cell-8-14"><a href="#annotated-cell-8-14" aria-hidden="true" tabindex="-1"></a>    y = event_description,</span>
+<span id="annotated-cell-8-15"><a href="#annotated-cell-8-15" aria-hidden="true" tabindex="-1"></a>    fill = fire,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="31" onclick="event.preventDefault();">31</a><span id="annotated-cell-8-16" class="code-annotation-target"><a href="#annotated-cell-8-16" aria-hidden="true" tabindex="-1"></a>    label = percent(prop, accuracy = 0.1)</span>
+<span id="annotated-cell-8-17"><a href="#annotated-cell-8-17" aria-hidden="true" tabindex="-1"></a>  ) +</span>
+<span id="annotated-cell-8-18"><a href="#annotated-cell-8-18" aria-hidden="true" tabindex="-1"></a>  # Add bars based on existing counts</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="32" onclick="event.preventDefault();">32</a><span id="annotated-cell-8-19" class="code-annotation-target"><a href="#annotated-cell-8-19" aria-hidden="true" tabindex="-1"></a>  geom_col() +</span>
+<span id="annotated-cell-8-20"><a href="#annotated-cell-8-20" aria-hidden="true" tabindex="-1"></a>  # Add labels showing percentage of incidents of each type</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="33" onclick="event.preventDefault();">33</a><span id="annotated-cell-8-21" class="code-annotation-target"><a href="#annotated-cell-8-21" aria-hidden="true" tabindex="-1"></a>  geom_text(hjust = 0) +</span>
+<span id="annotated-cell-8-22"><a href="#annotated-cell-8-22" aria-hidden="true" tabindex="-1"></a>  # Control how numbers are formatted on x-axis and space at either end of axis</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="34" onclick="event.preventDefault();">34</a><span id="annotated-cell-8-23" class="code-annotation-target"><a href="#annotated-cell-8-23" aria-hidden="true" tabindex="-1"></a>  scale_x_continuous(labels = label_comma(), expand = expansion(c(0, 0.1))) +</span>
+<span id="annotated-cell-8-24"><a href="#annotated-cell-8-24" aria-hidden="true" tabindex="-1"></a>  # Controls colours on bars</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="35" onclick="event.preventDefault();">35</a><span id="annotated-cell-8-25" class="code-annotation-target"><a href="#annotated-cell-8-25" aria-hidden="true" tabindex="-1"></a>  scale_fill_manual(values = c("fire" = "red3", "non-fire" = "cadetblue3")) +</span>
+<span id="annotated-cell-8-26"><a href="#annotated-cell-8-26" aria-hidden="true" tabindex="-1"></a>  labs(</span>
+<span id="annotated-cell-8-27"><a href="#annotated-cell-8-27" aria-hidden="true" tabindex="-1"></a>    x = "number of incidents",</span>
+<span id="annotated-cell-8-28"><a href="#annotated-cell-8-28" aria-hidden="true" tabindex="-1"></a>    y = NULL,</span>
+<span id="annotated-cell-8-29"><a href="#annotated-cell-8-29" aria-hidden="true" tabindex="-1"></a>    fill = "type of incident"</span>
+<span id="annotated-cell-8-30"><a href="#annotated-cell-8-30" aria-hidden="true" tabindex="-1"></a>  ) +</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="36" onclick="event.preventDefault();">36</a><span id="annotated-cell-8-31" class="code-annotation-target"><a href="#annotated-cell-8-31" aria-hidden="true" tabindex="-1"></a>  theme_minimal() +</span>
+<span id="annotated-cell-8-32"><a href="#annotated-cell-8-32" aria-hidden="true" tabindex="-1"></a>  theme(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="37" onclick="event.preventDefault();">37</a><span id="annotated-cell-8-33" class="code-annotation-target"><a href="#annotated-cell-8-33" aria-hidden="true" tabindex="-1"></a>    legend.position = "bottom",</span>
+<span id="annotated-cell-8-34"><a href="#annotated-cell-8-34" aria-hidden="true" tabindex="-1"></a>    # Remove unnecessary grid lines</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="38" onclick="event.preventDefault();">38</a><span id="annotated-cell-8-35" class="code-annotation-target"><a href="#annotated-cell-8-35" aria-hidden="true" tabindex="-1"></a>    panel.grid.major.y = element_blank(),</span>
+<span id="annotated-cell-8-36"><a href="#annotated-cell-8-36" aria-hidden="true" tabindex="-1"></a>    panel.grid.minor.y = element_blank()</span>
+<span id="annotated-cell-8-37"><a href="#annotated-cell-8-37" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="annotated-cell-8-38"><a href="#annotated-cell-8-38" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-8" data-target-annotation="25">25</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="2" data-code-annotation="25">Give the chart the label <code>fig-fire-types</code>. The <code>fig-</code> prefix tells Quarto this is a figure, so writing <code>@fig-fire-types</code> in the report text inserts its figure number.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="26">26</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="3" data-code-annotation="26">Use <code>fig-cap</code> to give the chart a caption identifying the measure, city and year. The <code>cap-location: top</code> setting in the header places it above the chart.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="27">27</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="4" data-code-annotation="27">Set the figure’s height to half its width.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="28">28</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="8" data-code-annotation="28">Order the categories by the quantity we want to compare so that the largest bar appears at the top. See <a href="https://books.lesscrime.info/learncrimemapping/2026/14_no_maps/index.html#sec-factors">Controlling the order of categorical variables</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="29">29</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="10" data-code-annotation="29">Start the chart using the data passed along the pipe. We add the following layers using <code>+</code>. See <a href="https://books.lesscrime.info/learncrimemapping/2026/14_no_maps/index.html#sec-making-charts">Making charts with ggplot2 and ggauto</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="30">30</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="11" data-code-annotation="30">Specify how columns in the data should be represented on the plot. See <a href="https://books.lesscrime.info/learncrimemapping/2026/05_your_second_crime_map/index.html#sec-aesthetics">Controlling aesthetics</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="31">31</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="16" data-code-annotation="31">Format each proportion as a percentage to one decimal place for the text beside each bar.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="32">32</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="19" data-code-annotation="32">Draw bars whose lengths represent the values already calculated in the data.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="33">33</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="21" data-code-annotation="33">Add the percentage labels. With <code>hjust = 0</code> the left edge of each label sits at the end of its bar.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="34">34</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="23" data-code-annotation="34">Set <code>labels = label_comma()</code> to specify commas to separate thousands in numbers on the horizontal axis, which makes the numbers easier to read. Use <code>expand = expansion(c(0, 0.1))</code> to leave space on the right-hand end of the axis for the percentage labels.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="35">35</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="25" data-code-annotation="35">Choose red for fires and blue-green for non-fire incidents.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="36">36</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="31" data-code-annotation="36">Use a simple theme that draws attention to the bars. See <a href="https://books.lesscrime.info/learncrimemapping/2026/14_no_maps/index.html#sec-themes">ggplot2 themes</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="37">37</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="33" data-code-annotation="37">Place the legend below the plot to give the chart more horizontal space.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="38">38</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="35" data-code-annotation="38">Remove the horizontal grid lines so that they do not compete with the bars.</span>
+</dd>
+</dl>
+</section>
+<section id="step-7-find-hotspots-across-the-city-and-in-the-central-districts" class="level2">
+<h2 class="anchored" data-anchor-id="step-7-find-hotspots-across-the-city-and-in-the-central-districts">Step 7: Find hotspots across the city and in the central districts</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-9"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-9-1"><a href="#annotated-cell-9-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-9-2"><a href="#annotated-cell-9-2" aria-hidden="true" tabindex="-1"></a>#| label: find-hotspots</span>
+<span id="annotated-cell-9-3"><a href="#annotated-cell-9-3" aria-hidden="true" tabindex="-1"></a>#| output: false</span>
+<span id="annotated-cell-9-4"><a href="#annotated-cell-9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-9-5"><a href="#annotated-cell-9-5" aria-hidden="true" tabindex="-1"></a># Set up grid for hotspot maps, since we can use it repeatedly</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="39" onclick="event.preventDefault();">39</a><span id="annotated-cell-9-6" class="code-annotation-target"><a href="#annotated-cell-9-6" aria-hidden="true" tabindex="-1"></a>city_grid &lt;- hotspot_grid(nbhds, cell_size = 400)</span>
+<span id="annotated-cell-9-7"><a href="#annotated-cell-9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-9-8"><a href="#annotated-cell-9-8" aria-hidden="true" tabindex="-1"></a># Find hotspots of fires</span>
+<span id="annotated-cell-9-9"><a href="#annotated-cell-9-9" aria-hidden="true" tabindex="-1"></a>fire_hotspots &lt;- incidents |&gt;</span>
+<span id="annotated-cell-9-10"><a href="#annotated-cell-9-10" aria-hidden="true" tabindex="-1"></a>  # Keep only incidents categorised as fires</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="40" onclick="event.preventDefault();">40</a><span id="annotated-cell-9-11" class="code-annotation-target"><a href="#annotated-cell-9-11" aria-hidden="true" tabindex="-1"></a>  filter(fire == "fire") |&gt;</span>
+<span id="annotated-cell-9-12"><a href="#annotated-cell-9-12" aria-hidden="true" tabindex="-1"></a>  # Calculate density of incidents</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="41" onclick="event.preventDefault();">41</a><span id="annotated-cell-9-13" class="code-annotation-target"><a href="#annotated-cell-9-13" aria-hidden="true" tabindex="-1"></a>  hotspot_kde(grid = city_grid, bandwidth_adjust = 0.3) |&gt;</span>
+<span id="annotated-cell-9-14"><a href="#annotated-cell-9-14" aria-hidden="true" tabindex="-1"></a>  # Convert to isobands for ease of viewing</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="42" onclick="event.preventDefault();">42</a><span id="annotated-cell-9-15" class="code-annotation-target"><a href="#annotated-cell-9-15" aria-hidden="true" tabindex="-1"></a>  hotspot_isoband(breaks = 7) |&gt;</span>
+<span id="annotated-cell-9-16"><a href="#annotated-cell-9-16" aria-hidden="true" tabindex="-1"></a>  # Remove cells outside the city</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="43" onclick="event.preventDefault();">43</a><span id="annotated-cell-9-17" class="code-annotation-target"><a href="#annotated-cell-9-17" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(nbhds)</span>
+<span id="annotated-cell-9-18"><a href="#annotated-cell-9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-9-19"><a href="#annotated-cell-9-19" aria-hidden="true" tabindex="-1"></a># Find hotspots of non-fire incidents</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="44" onclick="event.preventDefault();">44</a><span id="annotated-cell-9-20" class="code-annotation-target"><a href="#annotated-cell-9-20" aria-hidden="true" tabindex="-1"></a>nonfire_hotspots &lt;- incidents |&gt;</span>
+<span id="annotated-cell-9-21"><a href="#annotated-cell-9-21" aria-hidden="true" tabindex="-1"></a>  # Keep only incidents categorised as non-fires</span>
+<span id="annotated-cell-9-22"><a href="#annotated-cell-9-22" aria-hidden="true" tabindex="-1"></a>  filter(fire == "non-fire") |&gt;</span>
+<span id="annotated-cell-9-23"><a href="#annotated-cell-9-23" aria-hidden="true" tabindex="-1"></a>  # Calculate density of incidents</span>
+<span id="annotated-cell-9-24"><a href="#annotated-cell-9-24" aria-hidden="true" tabindex="-1"></a>  hotspot_kde(grid = city_grid, bandwidth_adjust = 0.3) |&gt;</span>
+<span id="annotated-cell-9-25"><a href="#annotated-cell-9-25" aria-hidden="true" tabindex="-1"></a>  # Convert to isobands for ease of viewing</span>
+<span id="annotated-cell-9-26"><a href="#annotated-cell-9-26" aria-hidden="true" tabindex="-1"></a>  hotspot_isoband(breaks = 7) |&gt;</span>
+<span id="annotated-cell-9-27"><a href="#annotated-cell-9-27" aria-hidden="true" tabindex="-1"></a>  # Remove cells outside the city</span>
+<span id="annotated-cell-9-28"><a href="#annotated-cell-9-28" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(nbhds)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-9" data-target-annotation="39">39</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="6" data-code-annotation="39">Create a grid of 400-metre cells covering Edmonton. Reusing this grid means both city-wide density estimates use the same cell locations. See <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#specifying-a-grid-for-kernel-density-estimation">Specifying a grid for kernel density estimation</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="40">40</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="11" data-code-annotation="40">Keep the rows we classified as fires, so non-fire calls do not contribute to this density estimate.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="41">41</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="13" data-code-annotation="41">Estimate incident density on the city grid. Multiplying the default bandwidth by 0.3 reduces smoothing so that local concentrations are easier to see. See <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-kde">Mapping crime density</a> and <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-mapping-crime-patterns-fine-tuning-cell-size-and-bandwidth">Fine-tuning cell size and bandwidth</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="42">42</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="15" data-code-annotation="42">Convert the density estimates into bands using seven breaks, so that areas of similar density can be shown together. See <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#isobands">Converting density layers to isobands</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="43">43</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="17" data-code-annotation="43">Clip the fire density bands to the neighbourhood boundaries so that the map only shows density inside Edmonton.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="44">44</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="20" data-code-annotation="44">Repeat this process with non-fire incidents.</span>
+</dd>
+</dl>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-10"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-10-1"><a href="#annotated-cell-10-1" aria-hidden="true" tabindex="-1"></a># Separately find fire hotspots in the downtown area, since this is where the</span>
+<span id="annotated-cell-10-2"><a href="#annotated-cell-10-2" aria-hidden="true" tabindex="-1"></a># highest density of fires is located</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="45" onclick="event.preventDefault();">45</a><span id="annotated-cell-10-3" class="code-annotation-target"><a href="#annotated-cell-10-3" aria-hidden="true" tabindex="-1"></a>central_district &lt;- filter(districts, district == "Central")</span>
+<span id="annotated-cell-10-4"><a href="#annotated-cell-10-4" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="46" onclick="event.preventDefault();">46</a><span id="annotated-cell-10-5" class="code-annotation-target"><a href="#annotated-cell-10-5" aria-hidden="true" tabindex="-1"></a>downtown_fire_hotspots &lt;- incidents |&gt;</span>
+<span id="annotated-cell-10-6"><a href="#annotated-cell-10-6" aria-hidden="true" tabindex="-1"></a>  # Keep only incidents categorised as fires</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="47" onclick="event.preventDefault();">47</a><span id="annotated-cell-10-7" class="code-annotation-target"><a href="#annotated-cell-10-7" aria-hidden="true" tabindex="-1"></a>  filter(fire == "fire") |&gt;</span>
+<span id="annotated-cell-10-8"><a href="#annotated-cell-10-8" aria-hidden="true" tabindex="-1"></a>  # Keep only incidents in the Central district, which covers the area with most</span>
+<span id="annotated-cell-10-9"><a href="#annotated-cell-10-9" aria-hidden="true" tabindex="-1"></a>  # fires</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="48" onclick="event.preventDefault();">48</a><span id="annotated-cell-10-10" class="code-annotation-target"><a href="#annotated-cell-10-10" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(central_district) |&gt;</span>
+<span id="annotated-cell-10-11"><a href="#annotated-cell-10-11" aria-hidden="true" tabindex="-1"></a>  # Estimate density, using a smaller grid size because the map covers a smaller</span>
+<span id="annotated-cell-10-12"><a href="#annotated-cell-10-12" aria-hidden="true" tabindex="-1"></a>  # area</span>
+<span id="annotated-cell-10-13"><a href="#annotated-cell-10-13" aria-hidden="true" tabindex="-1"></a>  hotspot_kde(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="49" onclick="event.preventDefault();">49</a><span id="annotated-cell-10-14" class="code-annotation-target"><a href="#annotated-cell-10-14" aria-hidden="true" tabindex="-1"></a>    grid = hotspot_grid(central_district, cell_size = 100),</span>
+<span id="annotated-cell-10-15"><a href="#annotated-cell-10-15" aria-hidden="true" tabindex="-1"></a>    bandwidth_adjust = 0.3</span>
+<span id="annotated-cell-10-16"><a href="#annotated-cell-10-16" aria-hidden="true" tabindex="-1"></a>  ) |&gt;</span>
+<span id="annotated-cell-10-17"><a href="#annotated-cell-10-17" aria-hidden="true" tabindex="-1"></a>  # Convert to isobands for ease of viewing</span>
+<span id="annotated-cell-10-18"><a href="#annotated-cell-10-18" aria-hidden="true" tabindex="-1"></a>  hotspot_isoband(breaks = 7) |&gt;</span>
+<span id="annotated-cell-10-19"><a href="#annotated-cell-10-19" aria-hidden="true" tabindex="-1"></a>  # Remove cells outside the Central district</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="50" onclick="event.preventDefault();">50</a><span id="annotated-cell-10-20" class="code-annotation-target"><a href="#annotated-cell-10-20" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(central_district)</span>
+<span id="annotated-cell-10-21"><a href="#annotated-cell-10-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-10-22"><a href="#annotated-cell-10-22" aria-hidden="true" tabindex="-1"></a># Separately find non-fire hotspots in the downtown and surrounding areas</span>
+<span id="annotated-cell-10-23"><a href="#annotated-cell-10-23" aria-hidden="true" tabindex="-1"></a>central_and_surrounds &lt;- filter(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="51" onclick="event.preventDefault();">51</a><span id="annotated-cell-10-24" class="code-annotation-target"><a href="#annotated-cell-10-24" aria-hidden="true" tabindex="-1"></a>  districts,</span>
+<span id="annotated-cell-10-25"><a href="#annotated-cell-10-25" aria-hidden="true" tabindex="-1"></a>  district %in%</span>
+<span id="annotated-cell-10-26"><a href="#annotated-cell-10-26" aria-hidden="true" tabindex="-1"></a>    c(</span>
+<span id="annotated-cell-10-27"><a href="#annotated-cell-10-27" aria-hidden="true" tabindex="-1"></a>      "Central",</span>
+<span id="annotated-cell-10-28"><a href="#annotated-cell-10-28" aria-hidden="true" tabindex="-1"></a>      "Jasper Place",</span>
+<span id="annotated-cell-10-29"><a href="#annotated-cell-10-29" aria-hidden="true" tabindex="-1"></a>      "Northeast",</span>
+<span id="annotated-cell-10-30"><a href="#annotated-cell-10-30" aria-hidden="true" tabindex="-1"></a>      "Northwest",</span>
+<span id="annotated-cell-10-31"><a href="#annotated-cell-10-31" aria-hidden="true" tabindex="-1"></a>      "North Central",</span>
+<span id="annotated-cell-10-32"><a href="#annotated-cell-10-32" aria-hidden="true" tabindex="-1"></a>      "Scona",</span>
+<span id="annotated-cell-10-33"><a href="#annotated-cell-10-33" aria-hidden="true" tabindex="-1"></a>      "Southeast"</span>
+<span id="annotated-cell-10-34"><a href="#annotated-cell-10-34" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="annotated-cell-10-35"><a href="#annotated-cell-10-35" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="annotated-cell-10-36"><a href="#annotated-cell-10-36" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="52" onclick="event.preventDefault();">52</a><span id="annotated-cell-10-37" class="code-annotation-target"><a href="#annotated-cell-10-37" aria-hidden="true" tabindex="-1"></a>central_nonfire_hotspots &lt;- incidents |&gt;</span>
+<span id="annotated-cell-10-38"><a href="#annotated-cell-10-38" aria-hidden="true" tabindex="-1"></a>  # Keep only incidents categorised as non-fires</span>
+<span id="annotated-cell-10-39"><a href="#annotated-cell-10-39" aria-hidden="true" tabindex="-1"></a>  filter(fire == "non-fire") |&gt;</span>
+<span id="annotated-cell-10-40"><a href="#annotated-cell-10-40" aria-hidden="true" tabindex="-1"></a>  # Keep only incidents in the central districts, which covers the area with</span>
+<span id="annotated-cell-10-41"><a href="#annotated-cell-10-41" aria-hidden="true" tabindex="-1"></a>  # most non-fire incidents</span>
+<span id="annotated-cell-10-42"><a href="#annotated-cell-10-42" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(central_and_surrounds) |&gt;</span>
+<span id="annotated-cell-10-43"><a href="#annotated-cell-10-43" aria-hidden="true" tabindex="-1"></a>  # Estimate density, using a medium grid size because the map covers a smaller</span>
+<span id="annotated-cell-10-44"><a href="#annotated-cell-10-44" aria-hidden="true" tabindex="-1"></a>  # area than the whole city but a larger area than the Central district alone</span>
+<span id="annotated-cell-10-45"><a href="#annotated-cell-10-45" aria-hidden="true" tabindex="-1"></a>  hotspot_kde(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="53" onclick="event.preventDefault();">53</a><span id="annotated-cell-10-46" class="code-annotation-target"><a href="#annotated-cell-10-46" aria-hidden="true" tabindex="-1"></a>    grid = hotspot_grid(central_and_surrounds, cell_size = 250),</span>
+<span id="annotated-cell-10-47"><a href="#annotated-cell-10-47" aria-hidden="true" tabindex="-1"></a>    bandwidth_adjust = 0.3</span>
+<span id="annotated-cell-10-48"><a href="#annotated-cell-10-48" aria-hidden="true" tabindex="-1"></a>  ) |&gt;</span>
+<span id="annotated-cell-10-49"><a href="#annotated-cell-10-49" aria-hidden="true" tabindex="-1"></a>  hotspot_isoband(breaks = 7) |&gt;</span>
+<span id="annotated-cell-10-50"><a href="#annotated-cell-10-50" aria-hidden="true" tabindex="-1"></a>  hotspot_clip(central_and_surrounds)</span>
+<span id="annotated-cell-10-51"><a href="#annotated-cell-10-51" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-10" data-target-annotation="45">45</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="3" data-code-annotation="45">Select the Central district polygon. We will use it to define the area for the more detailed fire map.</span>
+</dd>
+<dt data-target-cell="annotated-cell-10" data-target-annotation="46">46</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="5" data-code-annotation="46">Create another density layer, this time only for the Central district.</span>
+</dd>
+<dt data-target-cell="annotated-cell-10" data-target-annotation="47">47</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="7" data-code-annotation="47">Select the incidents classified as fires before restricting them to the Central district.</span>
+</dd>
+<dt data-target-cell="annotated-cell-10" data-target-annotation="48">48</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="10" data-code-annotation="48">Keep only fire points inside the Central district. These are the observations that will contribute to the new density estimate.</span>
+</dd>
+<dt data-target-cell="annotated-cell-10" data-target-annotation="49">49</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="14" data-code-annotation="49">Build a grid with 100-metre cells covering the Central district. These smaller cells give the detailed map a finer resolution than the city-wide map.</span>
+</dd>
+<dt data-target-cell="annotated-cell-10" data-target-annotation="50">50</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="20" data-code-annotation="50">Clip the resulting density polygons to the Central district. The earlier clip selected incident points, while this one trims the layer we will draw.</span>
+</dd>
+<dt data-target-cell="annotated-cell-10" data-target-annotation="51">51</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="24" data-code-annotation="51">The city-wide map of non-fire incidents suggests they are slightly more dispersed than the fires, so we will include the surrounding districts in the more detailed map.</span>
+</dd>
+<dt data-target-cell="annotated-cell-10" data-target-annotation="52">52</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="37" data-code-annotation="52">Repeat the process of creating a more-detailed density map, this time for non-fire incidents in the Central district and surrounding districts.</span>
+</dd>
+<dt data-target-cell="annotated-cell-10" data-target-annotation="53">53</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="46" data-code-annotation="53">Use a grid of 250-metre cells covering the seven districts. This gives finer detail than the city-wide grid while covering a larger area than the Central district alone.</span>
+</dd>
+</dl>
+<p>In the report text, refer readers to the results and explain what they show. Note that we can reference the figures and tables even though they are created later in the code, since Quarto runs all the code before producing the report.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>@fig-fire-hotspots shows that fires in Edmonton are very heavily concentrated in a small area in the downtown of the city. As shown in @tbl-district-counts, this is particularly true for incidents categorised as 'outside fire': more than 60% of these incidents occur in the Central district. @fig-nonfire-hotspots suggests non-fire incidents are somewhat more widely distributed across the city, but nevertheless there is also a clear concentration of non-fire incidents in the downtown area.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-8-map-fires-across-edmonton" class="level2">
+<h2 class="anchored" data-anchor-id="step-8-map-fires-across-edmonton">Step 8: Map fires across Edmonton</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-12"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-12-1"><a href="#annotated-cell-12-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-12-2"><a href="#annotated-cell-12-2" aria-hidden="true" tabindex="-1"></a>#| label: fig-fire-hotspots</span>
+<span id="annotated-cell-12-3"><a href="#annotated-cell-12-3" aria-hidden="true" tabindex="-1"></a>#| fig-cap: "Hotspots of reported fires in Edmonton, 2024"</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="54" onclick="event.preventDefault();">54</a><span id="annotated-cell-12-4" class="code-annotation-target"><a href="#annotated-cell-12-4" aria-hidden="true" tabindex="-1"></a>#| fig-asp: 1</span>
+<span id="annotated-cell-12-5"><a href="#annotated-cell-12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-12-6"><a href="#annotated-cell-12-6" aria-hidden="true" tabindex="-1"></a>hotspot_map(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="55" onclick="event.preventDefault();">55</a><span id="annotated-cell-12-7" class="code-annotation-target"><a href="#annotated-cell-12-7" aria-hidden="true" tabindex="-1"></a>  fire_hotspots,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="56" onclick="event.preventDefault();">56</a><span id="annotated-cell-12-8" class="code-annotation-target"><a href="#annotated-cell-12-8" aria-hidden="true" tabindex="-1"></a>  basemap_type = "cartolight",</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="57" onclick="event.preventDefault();">57</a><span id="annotated-cell-12-9" class="code-annotation-target"><a href="#annotated-cell-12-9" aria-hidden="true" tabindex="-1"></a>  caption = "Incident and boundary data from City of Edmonton"</span>
+<span id="annotated-cell-12-10"><a href="#annotated-cell-12-10" aria-hidden="true" tabindex="-1"></a>) +</span>
+<span id="annotated-cell-12-11"><a href="#annotated-cell-12-11" aria-hidden="true" tabindex="-1"></a>  # Add district boundaries</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="58" onclick="event.preventDefault();">58</a><span id="annotated-cell-12-12" class="code-annotation-target"><a href="#annotated-cell-12-12" aria-hidden="true" tabindex="-1"></a>  geom_sf(data = districts, colour = "grey50", fill = NA) +</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="59" onclick="event.preventDefault();">59</a><span id="annotated-cell-12-13" class="code-annotation-target"><a href="#annotated-cell-12-13" aria-hidden="true" tabindex="-1"></a>  labs(fill = "concentration\nof fires")</span>
+<span id="annotated-cell-12-14"><a href="#annotated-cell-12-14" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-12" data-target-annotation="54">54</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="4" data-code-annotation="54">Set <code>fig-asp: 1</code> so that the figure for Edmonton is as tall as it is wide.</span>
+</dd>
+<dt data-target-cell="annotated-cell-12" data-target-annotation="55">55</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="7" data-code-annotation="55">Create a map using the prepared spatial data. We can add layers, scales and formatting with <code>+</code>. See <a href="https://books.lesscrime.info/learncrimemapping/2026/02_your_first_crime_map/index.html#sec-drawing-first-map">Drawing the map</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-12" data-target-annotation="56">56</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="8" data-code-annotation="56">Add a pale CARTO base map so that readers can recognise places without the background competing with the data. See <a href="https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-base-maps">Base maps</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-12" data-target-annotation="57">57</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="9" data-code-annotation="57">Credit the City of Edmonton for the incident and boundary data. See <a href="https://books.lesscrime.info/learncrimemapping/2026/07_map_context/index.html#sec-captions">Using captions to add author and other information</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-12" data-target-annotation="58">58</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="12" data-code-annotation="58">Draw the district outlines in grey. Using <code>fill = NA</code> lets the density layer show through. See <a href="https://books.lesscrime.info/learncrimemapping/2026/06_mapping_crime_patterns/index.html#sec-other-layers">Adding more layers</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-12" data-target-annotation="59">59</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="13" data-code-annotation="59">Give the fill legend a title explaining what the colours show. Each <code>\n</code> starts a new line.</span>
+</dd>
+</dl>
+</section>
+<section id="step-9-map-non-fire-incidents-across-edmonton" class="level2">
+<h2 class="anchored" data-anchor-id="step-9-map-non-fire-incidents-across-edmonton">Step 9: Map non-fire incidents across Edmonton</h2>
+<p>This code chunk is very similar to the previous one, but it uses the density layer for non-fire incidents instead of fires. The figure is named <code>fig-nonfire-hotspots</code> so that we can refer readers to it in the report text.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>#| label: fig-nonfire-hotspots</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>#| fig-cap: "Hotspots of reported non-fire incidents in Edmonton, 2024"</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>#| fig-asp: 1</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>hotspot_map(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  nonfire_hotspots,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  basemap_type = "cartolight",</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  caption = "Incident and boundary data from City of Edmonton"</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>) +</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  # Add district boundaries</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  geom_sf(data = districts, colour = "grey50", fill = NA) +</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  labs(fill = "concentration\nof non-fire\nincidents")</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-10-map-fires-in-the-central-district" class="level2">
+<h2 class="anchored" data-anchor-id="step-10-map-fires-in-the-central-district">Step 10: Map fires in the Central district</h2>
+<p>In the report text we can refer to this figure using the label <code>@fig-downtown-hotspots</code> and explain what the map shows.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a>To make the hotspots of fires in the downtown area easier to visualise, @fig-downtown-hotspots shows the distribution of fires in only the Central district. This shows that fires are concentrated in the core Downtown neighbourhood itself, and in the McCauley and Central McDougall neighbourhoods to its north.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-15"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-15-1"><a href="#annotated-cell-15-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="annotated-cell-15-2"><a href="#annotated-cell-15-2" aria-hidden="true" tabindex="-1"></a>#| label: fig-downtown-hotspots </span>
+<span id="annotated-cell-15-3"><a href="#annotated-cell-15-3" aria-hidden="true" tabindex="-1"></a>#| fig-cap: "Hotspots of reported fires in Central District, 2024"</span>
+<span id="annotated-cell-15-4"><a href="#annotated-cell-15-4" aria-hidden="true" tabindex="-1"></a>#| fig-asp: 1</span>
+<span id="annotated-cell-15-5"><a href="#annotated-cell-15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-15-6"><a href="#annotated-cell-15-6" aria-hidden="true" tabindex="-1"></a>hotspot_map(</span>
+<span id="annotated-cell-15-7"><a href="#annotated-cell-15-7" aria-hidden="true" tabindex="-1"></a>  downtown_fire_hotspots,</span>
+<span id="annotated-cell-15-8"><a href="#annotated-cell-15-8" aria-hidden="true" tabindex="-1"></a>  basemap_type = "cartolight",</span>
+<span id="annotated-cell-15-9"><a href="#annotated-cell-15-9" aria-hidden="true" tabindex="-1"></a>  caption = "Incident and boundary data from City of Edmonton"</span>
+<span id="annotated-cell-15-10"><a href="#annotated-cell-15-10" aria-hidden="true" tabindex="-1"></a>) +</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="60" onclick="event.preventDefault();">60</a><span id="annotated-cell-15-11" class="code-annotation-target"><a href="#annotated-cell-15-11" aria-hidden="true" tabindex="-1"></a>  # Add neighbourhood boundaries</span>
+<span id="annotated-cell-15-12"><a href="#annotated-cell-15-12" aria-hidden="true" tabindex="-1"></a>  geom_sf(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="61" onclick="event.preventDefault();">61</a><span id="annotated-cell-15-13" class="code-annotation-target"><a href="#annotated-cell-15-13" aria-hidden="true" tabindex="-1"></a>    data = filter(nbhds, district == "Central"),</span>
+<span id="annotated-cell-15-14"><a href="#annotated-cell-15-14" aria-hidden="true" tabindex="-1"></a>    colour = "grey50",</span>
+<span id="annotated-cell-15-15"><a href="#annotated-cell-15-15" aria-hidden="true" tabindex="-1"></a>    fill = NA</span>
+<span id="annotated-cell-15-16"><a href="#annotated-cell-15-16" aria-hidden="true" tabindex="-1"></a>  ) +</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="62" onclick="event.preventDefault();">62</a><span id="annotated-cell-15-17" class="code-annotation-target"><a href="#annotated-cell-15-17" aria-hidden="true" tabindex="-1"></a>  # Add neighbourhood names</span>
+<span id="annotated-cell-15-18"><a href="#annotated-cell-15-18" aria-hidden="true" tabindex="-1"></a>  geom_sf_label(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="63" onclick="event.preventDefault();">63</a><span id="annotated-cell-15-19" class="code-annotation-target"><a href="#annotated-cell-15-19" aria-hidden="true" tabindex="-1"></a>    aes(label = str_wrap(name, width = 10)),</span>
+<span id="annotated-cell-15-20"><a href="#annotated-cell-15-20" aria-hidden="true" tabindex="-1"></a>    data = filter(nbhds, district == "Central"),</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="64" onclick="event.preventDefault();">64</a><span id="annotated-cell-15-21" class="code-annotation-target"><a href="#annotated-cell-15-21" aria-hidden="true" tabindex="-1"></a>    alpha = 0.5,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="65" onclick="event.preventDefault();">65</a><span id="annotated-cell-15-22" class="code-annotation-target"><a href="#annotated-cell-15-22" aria-hidden="true" tabindex="-1"></a>    fill = "white",</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="66" onclick="event.preventDefault();">66</a><span id="annotated-cell-15-23" class="code-annotation-target"><a href="#annotated-cell-15-23" aria-hidden="true" tabindex="-1"></a>    linewidth = 0,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="67" onclick="event.preventDefault();">67</a><span id="annotated-cell-15-24" class="code-annotation-target"><a href="#annotated-cell-15-24" aria-hidden="true" tabindex="-1"></a>    size = 2.5</span>
+<span id="annotated-cell-15-25"><a href="#annotated-cell-15-25" aria-hidden="true" tabindex="-1"></a>  ) +</span>
+<span id="annotated-cell-15-26"><a href="#annotated-cell-15-26" aria-hidden="true" tabindex="-1"></a>  labs(fill = "concentration\nof fires") +</span>
+<span id="annotated-cell-15-27"><a href="#annotated-cell-15-27" aria-hidden="true" tabindex="-1"></a>  # Move legend to bottom because the area covered by the map is wider than it</span>
+<span id="annotated-cell-15-28"><a href="#annotated-cell-15-28" aria-hidden="true" tabindex="-1"></a>  # is tall</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="68" onclick="event.preventDefault();">68</a><span id="annotated-cell-15-29" class="code-annotation-target"><a href="#annotated-cell-15-29" aria-hidden="true" tabindex="-1"></a>  theme(legend.position = "bottom")</span>
+<span id="annotated-cell-15-30"><a href="#annotated-cell-15-30" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-15" data-target-annotation="60">60</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="11" data-code-annotation="60">Since this map will show only one district, we can add a layer showing the neighbourhood boundaries to help people navigate the map.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="61">61</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="13" data-code-annotation="61">Use only the neighbourhoods inside the Central district for this layer.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="62">62</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="17" data-code-annotation="62">Add a label to each polygon to help readers identify places.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="63">63</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="19" data-code-annotation="63">Use the neighbourhood name for the label. <code>str_wrap(name, width = 10)</code> breaks longer names at spaces to aim for lines about ten characters wide.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="64">64</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="21" data-code-annotation="64">Make the labels partly transparent so that the base map remains visible.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="65">65</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="22" data-code-annotation="65">Use a white background to keep the label text readable.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="66">66</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="23" data-code-annotation="66">Remove the outline around each label.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="67">67</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="24" data-code-annotation="67">Set the size of the label text. Check that it is readable in the finished report.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="68">68</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="29" data-code-annotation="68">Move the fire-concentration legend below the map. This leaves more horizontal space for the Central district and its neighbourhood labels.</span>
+</dd>
+</dl>
+</section>
+<section id="step-11-map-non-fire-incidents-in-central-and-surrounding-districts" class="level2">
+<h2 class="anchored" data-anchor-id="step-11-map-non-fire-incidents-in-central-and-surrounding-districts">Step 11: Map non-fire incidents in Central and surrounding districts</h2>
+<p>Next we add a map showing the areas with the most non-fire incidents. In the report text, refer readers to the results and explain what they show.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-label="1"></a>Similarly, @fig-central-hotspots shows the distribution of non-fire incidents in the Central district and the districts immediately surrounding it, which together make up about a quarter of the city's area but contain most of its densest neighbourhoods. This map again shows that non-fire incidents are heavily concentrated in the Downtown neighbourhood itself and in the surrounding neighbourhoods, although the distribution of non-fire incidents appears more dispersed than the distribution of fires.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then we add a map. This code chunk is very similar to the previous one, but it uses the density layer for non-fire incidents in the inner districts. The figure is named <code>fig-central-hotspots</code> so that we can refer readers to it in the report text.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>#| label: fig-central-hotspots</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>#| fig-cap: "Hotspots of reported non-fire incidents in Central and surrounding districts, 2024"</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>#| fig-asp: 1</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>hotspot_map(</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  central_nonfire_hotspots,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  basemap_type = "cartolight",</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  caption = "Incident and boundary data from City of Edmonton"</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>) +</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  # Add district boundaries</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  geom_sf(data = central_and_surrounds, colour = "grey50", fill = NA) +</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  # Add district names</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  geom_sf_label(</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    aes(label = str_wrap(district, width = 10)),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    data = central_and_surrounds,</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    alpha = 0.5,</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    fill = "white",</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    linewidth = 0,</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    size = 2.5</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  ) +</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  labs(fill = "concentration\nof non-fire\nincidents") +</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  # Move legend to bottom because the area covered by the map is wider than it</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  # is tall</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  theme(legend.position = "bottom")</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-12-tabulate-incidents-by-district" class="level2">
+<h2 class="anchored" data-anchor-id="step-12-tabulate-incidents-by-district">Step 12: Tabulate incidents by district</h2>
+<p>The final step is to create a table showing all the incident counts by district. This would be useful to readers who wanted to understand the frequency of incidents in a particular district, or which districts had the highest incidents of a particular type.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-18"><pre class="sourceCode default code-annotation-code code-with-copy code-annotated"><code class="sourceCode default"><span id="annotated-cell-18-1"><a href="#annotated-cell-18-1" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="69" onclick="event.preventDefault();">69</a><span id="annotated-cell-18-2" class="code-annotation-target"><a href="#annotated-cell-18-2" aria-hidden="true" tabindex="-1"></a>#| label: tbl-district-counts</span>
+<span id="annotated-cell-18-3"><a href="#annotated-cell-18-3" aria-hidden="true" tabindex="-1"></a>#| tbl-cap: "Number of incidents in each district of Edmonton, 2024" </span>
+<span id="annotated-cell-18-4"><a href="#annotated-cell-18-4" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="70" onclick="event.preventDefault();">70</a><span id="annotated-cell-18-5" class="code-annotation-target"><a href="#annotated-cell-18-5" aria-hidden="true" tabindex="-1"></a>incidents |&gt;</span>
+<span id="annotated-cell-18-6"><a href="#annotated-cell-18-6" aria-hidden="true" tabindex="-1"></a>  # Join district boundaries to incident records</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="71" onclick="event.preventDefault();">71</a><span id="annotated-cell-18-7" class="code-annotation-target"><a href="#annotated-cell-18-7" aria-hidden="true" tabindex="-1"></a>  st_join(districts) |&gt;</span>
+<span id="annotated-cell-18-8"><a href="#annotated-cell-18-8" aria-hidden="true" tabindex="-1"></a>  # Remove geometry column since it makes `count()` slow</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="72" onclick="event.preventDefault();">72</a><span id="annotated-cell-18-9" class="code-annotation-target"><a href="#annotated-cell-18-9" aria-hidden="true" tabindex="-1"></a>  st_drop_geometry() |&gt;</span>
+<span id="annotated-cell-18-10"><a href="#annotated-cell-18-10" aria-hidden="true" tabindex="-1"></a>  # Count incidents of each type in each district</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="73" onclick="event.preventDefault();">73</a><span id="annotated-cell-18-11" class="code-annotation-target"><a href="#annotated-cell-18-11" aria-hidden="true" tabindex="-1"></a>  count(district, event_description) |&gt;</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="74" onclick="event.preventDefault();">74</a><span id="annotated-cell-18-12" class="code-annotation-target"><a href="#annotated-cell-18-12" aria-hidden="true" tabindex="-1"></a>  # Convert to wide format with a column for each type of incident</span>
+<span id="annotated-cell-18-13"><a href="#annotated-cell-18-13" aria-hidden="true" tabindex="-1"></a>  pivot_wider(</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="75" onclick="event.preventDefault();">75</a><span id="annotated-cell-18-14" class="code-annotation-target"><a href="#annotated-cell-18-14" aria-hidden="true" tabindex="-1"></a>    names_from = event_description,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="76" onclick="event.preventDefault();">76</a><span id="annotated-cell-18-15" class="code-annotation-target"><a href="#annotated-cell-18-15" aria-hidden="true" tabindex="-1"></a>    values_from = n,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="77" onclick="event.preventDefault();">77</a><span id="annotated-cell-18-16" class="code-annotation-target"><a href="#annotated-cell-18-16" aria-hidden="true" tabindex="-1"></a>    values_fill = 0</span>
+<span id="annotated-cell-18-17"><a href="#annotated-cell-18-17" aria-hidden="true" tabindex="-1"></a>  ) |&gt;</span>
+<span id="annotated-cell-18-18"><a href="#annotated-cell-18-18" aria-hidden="true" tabindex="-1"></a>  # Initialise table and specify which column should be used for row names</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="78" onclick="event.preventDefault();">78</a><span id="annotated-cell-18-19" class="code-annotation-target"><a href="#annotated-cell-18-19" aria-hidden="true" tabindex="-1"></a>  gt(rowname_col = "district") |&gt;</span>
+<span id="annotated-cell-18-20"><a href="#annotated-cell-18-20" aria-hidden="true" tabindex="-1"></a>  # Format all numeric columns to have no decimal places and use commas as</span>
+<span id="annotated-cell-18-21"><a href="#annotated-cell-18-21" aria-hidden="true" tabindex="-1"></a>  # thousands separators</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="79" onclick="event.preventDefault();">79</a><span id="annotated-cell-18-22" class="code-annotation-target"><a href="#annotated-cell-18-22" aria-hidden="true" tabindex="-1"></a>  fmt_number(columns = everything(), decimals = 0, use_seps = TRUE) |&gt;</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="80" onclick="event.preventDefault();">80</a><span id="annotated-cell-18-23" class="code-annotation-target"><a href="#annotated-cell-18-23" aria-hidden="true" tabindex="-1"></a>  # Add a summary row</span>
+<span id="annotated-cell-18-24"><a href="#annotated-cell-18-24" aria-hidden="true" tabindex="-1"></a>  grand_summary_rows(</span>
+<span id="annotated-cell-18-25"><a href="#annotated-cell-18-25" aria-hidden="true" tabindex="-1"></a>    # Specify summary row should have the label 'Edmonton' with values</span>
+<span id="annotated-cell-18-26"><a href="#annotated-cell-18-26" aria-hidden="true" tabindex="-1"></a>    # calculated as the sum of the number of incidents in each column</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="81" onclick="event.preventDefault();">81</a><span id="annotated-cell-18-27" class="code-annotation-target"><a href="#annotated-cell-18-27" aria-hidden="true" tabindex="-1"></a>    fns = "Edmonton" ~ sum(.),</span>
+<span id="annotated-cell-18-28"><a href="#annotated-cell-18-28" aria-hidden="true" tabindex="-1"></a>    # Specify the summary values should be formatted as numbers</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="82" onclick="event.preventDefault();">82</a><span id="annotated-cell-18-29" class="code-annotation-target"><a href="#annotated-cell-18-29" aria-hidden="true" tabindex="-1"></a>    fmt = ~ fmt_number(., decimals = 0)</span>
+<span id="annotated-cell-18-30"><a href="#annotated-cell-18-30" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="annotated-cell-18-31"><a href="#annotated-cell-18-31" aria-hidden="true" tabindex="-1"></a>```</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-18" data-target-annotation="69">69</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="2" data-code-annotation="69">Give the table the label <code>tbl-district-counts</code>. The <code>tbl-</code> prefix lets us refer to its number in the report text using <code>@tbl-district-counts</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="70">70</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="5" data-code-annotation="70">Start the district table with one row per incident.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="71">71</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="7" data-code-annotation="71">Attach the district name to each incident by matching its point to the polygon it falls in. See <a href="https://books.lesscrime.info/learncrimemapping/2026/09_mapping_areas/index.html#sec-mapping-areas-combining-datasets">Combining datasets</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="72">72</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="9" data-code-annotation="72">Remove the geometry now that we only need the attributes. This makes counting faster.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="73">73</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="11" data-code-annotation="73">Count the incidents of each type in each district.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="74">74</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="12" data-code-annotation="74">Reshape the counts so that readers can compare incident types across a single row for each district. See <a href="https://books.lesscrime.info/learncrimemapping/2026/14_no_maps/index.html#sec-no-maps-making-data-wider-for-presentation">Making data wider for presentation</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="75">75</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="14" data-code-annotation="75">Use the incident type names as the new column names.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="76">76</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="15" data-code-annotation="76">Fill the new columns with the counts in the existing <code>n</code> column produced by <code>count()</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="77">77</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="16" data-code-annotation="77">Specify that when <code>pivot_wider()</code> produces a missing (<code>NA</code>) value because there are no rows in the data for a particular combination of district and incident type, it should be filled with zero because that missingness means no incidents of that type were recorded in that district.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="78">78</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="19" data-code-annotation="78">Create a presentation table using the district names as row labels. See <a href="https://books.lesscrime.info/learncrimemapping/2026/14_no_maps/index.html#sec-no-maps-using-the-gt-package-to-make-better-tables">Using the gt package to make better tables</a>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="79">79</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="22" data-code-annotation="79">Show whole numbers and use thousands separators to make large counts easier to read.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="80">80</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="23" data-code-annotation="80">Add a row to the bottom of the table giving the city-wide total for each incident type.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="81">81</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="27" data-code-annotation="81">Specify that the summary row should have the row label “Edmonton” and that the value in each column in the summary row should be the sum of the values in that column for all rows in the table. In this code, <code>.</code> represents the values in the column being summarised, so <code>sum(.)</code> calculates the total for that column.</span>
+</dd>
+<dt data-target-cell="annotated-cell-18" data-target-annotation="82">82</dt>
+<dd>
+<span data-code-cell="annotated-cell-18" data-code-lines="29" data-code-annotation="82">Specify that each value in the summary row should be formatted as a whole number with thousands separators. Here, <code>~</code> introduces the formatting rule, and <code>.</code> stands for the summary values that <code>fmt_number()</code> formats.</span>
+</dd>
+</dl>
+</section>
+<section id="step-13-render-and-check-the-report" class="level2">
+<h2 class="anchored" data-anchor-id="step-13-render-and-check-the-report">Step 13: Render and check the report</h2>
+<p>Save <code>edmonton_fire_inc.qmd</code> and render it using the <strong>Preview</strong> button at the top-right of the Positron editor. Rendering runs the code in order, so the report should work without relying on objects you previously created in the Console. The downloads and base map require an internet connection.</p>
+<p>Open <code>edmonton_fire_inc.html</code> beside the Quarto file and compare it with the exercise checklist. Check that the figure references resolve, the legends are readable and the text answers each of the questions.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/books\.lesscrime\.info\/learncrimemapping\/2026\/exercises\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>2026 edition · Matt Ashby · CC BY 4.0</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

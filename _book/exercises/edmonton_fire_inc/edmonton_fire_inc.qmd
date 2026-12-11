@@ -1,0 +1,369 @@
+---
+title: "Fire-service incidents in Edmonton, 2024"
+author: "Joe Bloggs"
+date: today
+format:
+  html:
+    embed-resources: true
+    cap-location: top
+execute:
+  echo: false
+---
+
+
+```{r}
+#| label: load-packages
+#| output: false
+
+pacman::p_load(gt, here, httr2, scales, sf, sfhotspot, tidyverse)
+```
+
+
+```{r}
+#| label: download-data
+#| output: false
+
+# Download Edmonton fire-service calls data
+request("https://mpjashby.github.io/crimemappingdata/edmonton_fire_inc.xlsx") |>
+  req_perform(path = here("data/raw/edmonton_fire_inc.xlsx"))
+
+# Download Edmonton neighbourhood boundaries
+request("https://mpjashby.github.io/crimemappingdata/edmonton_nbhds.zip") |>
+  req_perform(path = here("data/raw/edmonton_nbhds.zip"))
+```
+
+
+```{r}
+#| label: load-data
+#| output: false
+
+# CO-ORDINATE REFERENCE SYSTEM
+# All spatial datasets will be transformed to use EPSG:3780 which is appropriate
+# for Alberta and uses metres as its unit of measurement
+
+# Load neighbourhood boundaries ----
+
+# Unzip neighbourhood boundary files into a named directory
+nbhd_dir <- here("data", "processed", "edmonton_nbhds")
+unzip(here("data/raw/edmonton_nbhds.zip"), exdir = nbhd_dir)
+
+# Load neighbourhood boundaries
+# Note: run `dir(nbhd_dir)` in the R Console to find the name of the shapefile
+nbhds <- here(nbhd_dir, "edmonton_nbhds.shp") |>
+  read_sf() |>
+  janitor::clean_names() |>
+  # Convert the neighbourhood names so they aren't all uppercase
+  mutate(name = str_to_title(name))
+
+# Load incidents ----
+incidents <- here("data/raw/edmonton_fire_inc.xlsx") |>
+  readxl::read_excel() |>
+  janitor::clean_names() |>
+  # Remove rows with missing co-ordinates
+  drop_na(longitude, latitude) |>
+  # Convert to SF object
+  st_as_sf(coords = c("longitude", "latitude"), crs = "EPSG:4326") |>
+  # Transform to local projected CRS
+  st_transform("EPSG:3780") |>
+  # A small number of incidents occurred outside the city, so remove them
+  hotspot_clip(nbhds) |>
+  # Categorise incident types into fire and non-fire incidents
+  mutate(
+    fire = recode_values(
+      event_description,
+      c("indoor fire", "outside fire", "vehicle fire") ~ "fire",
+      default = "non-fire"
+    )
+  )
+
+# Create district boundaries object ---
+# Create polygons for each district in the city, which we can do by combining
+# the neighbourhood boundaries. We will show the district boundaries on the maps
+# to help people orient themselves, since the audience for this report is
+# probably familiar with the district boundaries.
+districts <- nbhds |>
+  # Combine the boundaries of all the neighbourhoods in each district into a
+  # single polygon representing the district boundary
+  summarise(across(geometry, st_union), .by = district)
+```
+
+
+This report has been prepared for Edmonton Fire Rescue Services (EFRS) to identify hotspot locations for non-medical incidents requiring fire service attendance in the city of Edmonton during the calendar year 2024. This report is based on the [EFRS Fire Response dataset](https://data.edmonton.ca/d/7hsn-idqi). The information in this dataset is recorded by EFRS staff while co-ordinating the response to each incident. The large volume of incidents and rapid pace of operations in a fire control room mean it is likely the data will contain some errors, but it is not possible to quantify these or assess how they might affect the conclusions drawn in this report. However, it is likely the majority of recording errors are effectively random, and so are unlikely to bias this analysis towards a particular conclusion.
+
+
+```{r}
+#| label: incident-type-count
+#| output: false
+
+# Count incidents of each type
+incident_type_count <- incidents |>
+  # Remove geometry column since it makes `count()` slow
+  st_drop_geometry() |>
+  # Count incidents
+  count(fire, event_description) |>
+  # Calculate proportion of incidents of each type
+  mutate(prop = n / sum(n))
+```
+
+
+@fig-fire-types shows the number of incidents of each type that were recorded as occurring in Edmonton in 2024. The majority of incidents (`r percent(sum(pull(filter(incident_type_count, fire == "non-fire"), prop)))`) were not fires, but rather other types of incidents such as automatic fire alarms, motor vehicle collisions or other calls. The largest category of incidents was automatic fire alarms, which made up `r percent(pull(filter(incident_type_count, event_description == "alarms"), prop))` of all incidents. The second largest category was outdoor fires, which made up `r percent(pull(filter(incident_type_count, event_description == "outside fire"), prop))` of all incidents.
+
+
+```{r}
+#| label: fig-fire-types
+#| fig-cap: "Number of incidents of each type in Edmonton, 2024"
+#| fig-asp: 0.5
+
+incident_type_count |>
+  # Reorder the incident types in order of frequency
+  mutate(event_description = fct_reorder(event_description, n)) |>
+  # Initiate chart
+  ggplot() +
+  # Specify how columns in the data should be represented on the chart
+  aes(
+    x = n,
+    y = event_description,
+    fill = fire,
+    label = percent(prop, accuracy = 0.1)
+  ) +
+  # Add bars based on existing counts
+  geom_col() +
+  # Add labels showing percentage of incidents of each type
+  geom_text(hjust = 0) +
+  # Control how numbers are formatted on x-axis and space at either end of axis
+  scale_x_continuous(labels = label_comma(), expand = expansion(c(0, 0.1))) +
+  # Controls colours on bars
+  scale_fill_manual(values = c("fire" = "red3", "non-fire" = "cadetblue3")) +
+  labs(
+    x = "number of incidents",
+    y = NULL,
+    fill = "type of incident"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    # Remove unnecessary grid lines
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank()
+  )
+```
+
+
+
+```{r}
+#| label: find-hotspots
+#| output: false
+
+# Set up grid for hotspot maps, since we can use it repeatedly
+city_grid <- hotspot_grid(nbhds, cell_size = 400)
+
+# Find hotspots of fires
+fire_hotspots <- incidents |>
+  # Keep only incidents categorised as fires
+  filter(fire == "fire") |>
+  # Calculate density of incidents
+  hotspot_kde(grid = city_grid, bandwidth_adjust = 0.3) |>
+  # Convert to isobands for ease of viewing
+  hotspot_isoband(breaks = 7) |>
+  # Remove cells outside the city
+  hotspot_clip(nbhds)
+
+# Find hotspots of non-fire incidents
+nonfire_hotspots <- incidents |>
+  # Keep only incidents categorised as non-fires
+  filter(fire == "non-fire") |>
+  # Calculate density of incidents
+  hotspot_kde(grid = city_grid, bandwidth_adjust = 0.3) |>
+  # Convert to isobands for ease of viewing
+  hotspot_isoband(breaks = 7) |>
+  # Remove cells outside the city
+  hotspot_clip(nbhds)
+
+# Separately find fire hotspots in the downtown area, since this is where the
+# highest density of fires is located
+central_district <- filter(districts, district == "Central")
+
+downtown_fire_hotspots <- incidents |>
+  # Keep only incidents categorised as fires
+  filter(fire == "fire") |>
+  # Keep only incidents in the Central district, which covers the area with most
+  # fires
+  hotspot_clip(central_district) |>
+  # Estimate density, using a smaller grid size because the map covers a smaller
+  # area
+  hotspot_kde(
+    grid = hotspot_grid(central_district, cell_size = 100),
+    bandwidth_adjust = 0.3
+  ) |>
+  # Convert to isobands for ease of viewing
+  hotspot_isoband(breaks = 7) |>
+  # Remove cells outside the Central district
+  hotspot_clip(central_district)
+
+# Separately find non-fire hotspots in the downtown and surrounding areas
+central_and_surrounds <- filter(
+  districts,
+  district %in%
+    c(
+      "Central",
+      "Jasper Place",
+      "Northeast",
+      "Northwest",
+      "North Central",
+      "Scona",
+      "Southeast"
+    )
+)
+
+central_nonfire_hotspots <- incidents |>
+  # Keep only incidents categorised as non-fires
+  filter(fire == "non-fire") |>
+  # Keep only incidents in the central districts, which covers the area with
+  # most non-fire incidents
+  hotspot_clip(central_and_surrounds) |>
+  # Estimate density, using a medium grid size because the map covers a smaller
+  # area than the whole city but a larger area than the Central district alone
+  hotspot_kde(
+    grid = hotspot_grid(central_and_surrounds, cell_size = 250),
+    bandwidth_adjust = 0.3
+  ) |>
+  hotspot_isoband(breaks = 7) |>
+  hotspot_clip(central_and_surrounds)
+```
+
+
+
+@fig-fire-hotspots shows that fires in Edmonton are very heavily concentrated in a small area in the downtown of the city. As shown in @tbl-district-counts, this is particularly true for incidents categorised as 'outdoor fire': more than 60% of these incidents occur in the Central district. @fig-nonfire-hotspots suggests non-fire incidents are somewhat more widely distributed across the city, but nevertheless there is also a clear concentration of non-fire incidents in the downtown area.
+
+
+```{r}
+#| label: fig-fire-hotspots
+#| fig-cap: "Hotspots of reported fires in Edmonton, 2024"
+#| fig-asp: 1
+
+hotspot_map(
+  fire_hotspots,
+  basemap_type = "cartolight",
+  caption = "Incident and boundary data from City of Edmonton"
+) +
+  # Add district boundaries
+  geom_sf(data = districts, colour = "grey50", fill = NA) +
+  labs(fill = "concentration\nof fires")
+```
+
+
+```{r}
+#| label: fig-nonfire-hotspots
+#| fig-cap: "Hotspots of reported non-fire incidents in Edmonton, 2024"
+#| fig-asp: 1
+
+hotspot_map(
+  nonfire_hotspots,
+  basemap_type = "cartolight",
+  caption = "Incident and boundary data from City of Edmonton"
+) +
+  # Add district boundaries
+  geom_sf(data = districts, colour = "grey50", fill = NA) +
+  labs(fill = "concentration\nof non-fire\nincidents")
+```
+
+
+To make the hotspots of fires in the downtown area easier to visualise, @fig-downtown-hotspots shows the distribution of fires in only the Central district. This shows that fires are concentrated in the core Downtown neighbourhood itself, and in the McCauley and Central McDougall neighbourhoods to its north.
+
+
+```{r}
+#| label: fig-downtown-hotspots
+#| fig-cap: "Hotspots of reported fires in Central District, 2024"
+#| fig-asp: 1
+
+hotspot_map(
+  downtown_fire_hotspots,
+  basemap_type = "cartolight",
+  caption = "Incident and boundary data from City of Edmonton"
+) +
+  # Add neighbourhood boundaries
+  geom_sf(
+    data = filter(nbhds, district == "Central"),
+    colour = "grey50",
+    fill = NA
+  ) +
+  # Add neighbourhood names
+  geom_sf_label(
+    aes(label = str_wrap(name, width = 10)),
+    data = filter(nbhds, district == "Central"),
+    alpha = 0.5,
+    fill = "white",
+    linewidth = 0,
+    size = 2.5
+  ) +
+  labs(fill = "concentration\nof fires") +
+  # Move legend to bottom because the area covered by the map is wider than it
+  # is tall
+  theme(legend.position = "bottom")
+```
+
+
+Similarly, @fig-central-hotspots shows the distribution of non-fire incidents in the Central district and the districts immediately surrounding it, which together make up about a quarter of the city's area but contain most of its densest neighbourhoods. This map again shows that non-fire incidents are heavily concentrated in the Downtown neighbourhood itself and in the surrounding neighbourhoods, although the distribution of non-fire incidents appears more dispersed than the distribution of fires.
+
+
+```{r}
+#| label: fig-central-hotspots
+#| fig-cap: "Hotspots of reported non-fire incidents in Central and surrounding districts, 2024"
+#| fig-asp: 1
+
+hotspot_map(
+  central_nonfire_hotspots,
+  basemap_type = "cartolight",
+  caption = "Incident and boundary data from City of Edmonton"
+) +
+  # Add district boundaries
+  geom_sf(data = central_and_surrounds, colour = "grey50", fill = NA) +
+  # Add district names
+  geom_sf_label(
+    aes(label = str_wrap(district, width = 10)),
+    data = central_and_surrounds,
+    alpha = 0.5,
+    fill = "white",
+    linewidth = 0,
+    size = 2.5
+  ) +
+  labs(fill = "concentration\nof non-fire\nincidents") +
+  # Move legend to bottom because the area covered by the map is wider than it
+  # is tall
+  theme(legend.position = "bottom")
+```
+
+
+```{r}
+#| label: tbl-district-counts
+#| tbl-cap: "Number of incidents in each district of Edmonton, 2024"
+
+incidents |>
+  # Join district boundaries to incident records
+  st_join(districts) |>
+  # Remove geometry column since it makes `count()` slow
+  st_drop_geometry() |>
+  # Count incidents of each type in each district
+  count(district, event_description) |>
+  # Convert to wide format with a column for each type of incident
+  pivot_wider(
+    names_from = event_description,
+    values_from = n,
+    values_fill = 0
+  ) |>
+  # Initialise table and specify which column should be used for row names
+  gt(rowname_col = "district") |>
+  # Format all numeric columns to have no decimal places and use commas as
+  # thousands separators
+  fmt_number(columns = everything(), decimals = 0, use_seps = TRUE) |>
+  # Add a summary row
+  grand_summary_rows(
+    # Specify summary row should have the label 'Edmonton' with values
+    # calculated as the sum of the number of fires in each column
+    fns = "Edmonton" ~ sum(.),
+    # Specify the summary values should be formatted as numbers
+    fmt = ~ fmt_number(., decimals = 0)
+  )
+```
+
+
